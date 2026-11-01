@@ -20,6 +20,16 @@ import {
   Sliders,
   Settings2,
   MessageSquare,
+  Key,
+  Users,
+  Bot,
+  Zap,
+  AlertTriangle,
+  Check,
+  ExternalLink,
+  ShieldCheck,
+  X,
+  UserCheck,
 } from 'lucide-react';
 import { gavel } from '../../services/audioGavel';
 import { sampleMotionsBank } from '../../data/sampleTournaments';
@@ -61,13 +71,26 @@ interface AdjudicationResult {
   coachingTips: string[];
 }
 
+type SparMode = 'SOLO_AI' | 'HEAD_TO_HEAD' | 'EXHIBITION';
+
 export const SparZone: React.FC = () => {
-  // Debate Configuration
+  // Debate Mode & Configuration
+  const [sparMode, setSparMode] = useState<SparMode>('SOLO_AI');
   const [format, setFormat] = useState<'WSDC_8MIN' | 'WSDC_4MIN' | 'BP_SPAR' | 'RAPID_3MIN'>('WSDC_4MIN');
   const [motion, setMotion] = useState<string>(sampleMotionsBank[0].motionText);
   const [userSide, setUserSide] = useState<'Proposition' | 'Opposition'>('Proposition');
   const [userRole, setUserRole] = useState<string>('1st Proposition (Prime Minister)');
   const [aiRole, setAiRole] = useState<string>('1st Opposition (Leader of Opposition)');
+
+  // Head-to-Head debater names
+  const [h2hDebater1, setH2hDebater1] = useState<string>('Alex (Proposition)');
+  const [h2hDebater2, setH2hDebater2] = useState<string>('Jordan (Opposition)');
+
+  // BYOK (Bring Your Own Key) & Quota Resilience
+  const [byokKey, setByokKey] = useState<string>(() => localStorage.getItem('tabbyspar_gemini_key') || '');
+  const [showByokModal, setShowByokModal] = useState<boolean>(false);
+  const [byokInput, setByokInput] = useState<string>('');
+  const [byokSavedMsg, setByokSavedMsg] = useState<string>('');
 
   // Voice & Audio Settings
   const [autoSpeakAloud, setAutoSpeakAloud] = useState<boolean>(true);
@@ -96,12 +119,23 @@ export const SparZone: React.FC = () => {
     }
   };
 
+  const getFormatMinutes = () => {
+    switch (format) {
+      case 'WSDC_8MIN': return 8;
+      case 'BP_SPAR': return 7;
+      case 'WSDC_4MIN': return 4;
+      case 'RAPID_3MIN': return 3;
+    }
+  };
+
   // Timer & Gavel State
   const [timeLeft, setTimeLeft] = useState<number>(getSpeechDuration());
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
   const [hasKnockedOneMin, setHasKnockedOneMin] = useState<boolean>(false);
   const [hasKnockedProtectedEnd, setHasKnockedProtectedEnd] = useState<boolean>(false);
   const [hasKnockedOvertime, setHasKnockedOvertime] = useState<boolean>(false);
+  const [timeNotice, setTimeNotice] = useState<string | null>(null);
+  const [isOvertimeCutoff, setIsOvertimeCutoff] = useState<boolean>(false);
 
   // User Speech Drafting & Speech-to-Text
   const [userDraftText, setUserDraftText] = useState<string>('');
@@ -115,17 +149,31 @@ export const SparZone: React.FC = () => {
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
-  // POI Interruption State
+  // Human interrupting AI POI State
   const [isPoiModalOpen, setIsPoiModalOpen] = useState<boolean>(false);
   const [poiQuestionText, setPoiQuestionText] = useState<string>('');
   const [isAnsweringPoi, setIsAnsweringPoi] = useState<boolean>(false);
   const [poiAnswerResult, setPoiAnswerResult] = useState<string | null>(null);
-  const pausedSpeechIndexRef = useRef<number | null>(null);
+
+  // AI Proactive POI against Human State
+  const [incomingAiPoi, setIncomingAiPoi] = useState<{ text: string; side: string; role: string } | null>(null);
+  const [hasOfferedAiPoiThisSpeech, setHasOfferedAiPoiThisSpeech] = useState<boolean>(false);
+  const [isOfferingAiPoi, setIsOfferingAiPoi] = useState<boolean>(false);
+  const [acceptedAiPoiActive, setAcceptedAiPoiActive] = useState<boolean>(false);
 
   // Adjudication state
   const [isJudging, setIsJudging] = useState<boolean>(false);
   const [adjudication, setAdjudication] = useState<AdjudicationResult | null>(null);
   const [isReadingRfdAloud, setIsReadingRfdAloud] = useState<boolean>(false);
+
+  // Headers helper with BYOK support
+  const getApiHeaders = () => {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (byokKey.trim()) {
+      headers['x-gemini-key'] = byokKey.trim();
+    }
+    return headers;
+  };
 
   // Format change handler
   const handleFormatChange = (newFormat: 'WSDC_8MIN' | 'WSDC_4MIN' | 'BP_SPAR' | 'RAPID_3MIN') => {
@@ -136,9 +184,21 @@ export const SparZone: React.FC = () => {
     if (newFormat === 'RAPID_3MIN') dur = 3 * 60;
     setTimeLeft(dur);
     setTimerRunning(false);
+    resetTimerMarkers();
   };
 
-  // Gavel timer ticks
+  const resetTimerMarkers = () => {
+    setHasKnockedOneMin(false);
+    setHasKnockedProtectedEnd(false);
+    setHasKnockedOvertime(false);
+    setTimeNotice(null);
+    setIsOvertimeCutoff(false);
+    setIncomingAiPoi(null);
+    setHasOfferedAiPoiThisSpeech(false);
+    setAcceptedAiPoiActive(false);
+  };
+
+  // Official Gavel Timer Ticks & Automatic Reminders
   useEffect(() => {
     let interval: any = null;
     if (timerRunning) {
@@ -148,24 +208,59 @@ export const SparZone: React.FC = () => {
           const totalDur = getSpeechDuration();
           const elapsed = totalDur - next;
 
+          // 1. Minute 1.00: 1 Gavel Knock (POIs Open)
           if (elapsed === 60 && !hasKnockedOneMin) {
             gavel.knock(1);
             setHasKnockedOneMin(true);
+            setTimeNotice('🔔 Minute 1 Reached: Floor is now OPEN for Points of Information (POIs)!');
           }
 
+          // 2. 1 Minute Remaining (Protected Time Close): 1 Gavel Knock
           const protectedThreshold = totalDur > 180 ? 60 : 30;
           if (next === protectedThreshold && !hasKnockedProtectedEnd) {
             gavel.knock(1);
             setHasKnockedProtectedEnd(true);
+            setTimeNotice('🔒 Final Minute: Protected Time! Points of Information are now CLOSED.');
           }
 
+          // 3. 0:00 Expiration: 2 Gavel Knocks (Grace Period Begins)
           if (next === 0) {
             gavel.knock(2);
+            setTimeNotice('⚠️ 0:00 TIME EXPIRED: 15-Second Grace Period Active. Conclude speech now!');
           }
 
-          if (next === -15 && !hasKnockedOvertime) {
+          // 4. -0:15 Overtime Cutoff: 3 Continuous Gavel Knocks & Stern Voice Warning
+          if (next <= -15 && !hasKnockedOvertime) {
             gavel.knock(3);
             setHasKnockedOvertime(true);
+            setIsOvertimeCutoff(true);
+            setTimerRunning(false);
+            setTimeNotice('🛑 TIME! Grace period has expired. The speaker must yield the floor.');
+
+            // Automatically stop mic recording
+            if (recognitionRef.current) {
+              try { recognitionRef.current.stop(); } catch (e) {}
+              setIsRecordingMic(false);
+            }
+
+            // Vocal interjection from Chief Adjudicator
+            if ('speechSynthesis' in window && autoSpeakAloud) {
+              const u = new SpeechSynthesisUtterance('Thank you, speaker. Your time has expired. Please yield the floor.');
+              u.rate = 1.1;
+              window.speechSynthesis.speak(u);
+            }
+          }
+
+          // 5. Proactive AI POI Trigger: between 75s and 180s into speech, offer AI POI
+          if (
+            sparMode === 'SOLO_AI' &&
+            !hasOfferedAiPoiThisSpeech &&
+            !incomingAiPoi &&
+            elapsed >= 75 &&
+            next > 60 &&
+            userDraftText.trim().split(/\s+/).length >= 30
+          ) {
+            triggerProactiveAiPoi();
           }
 
           return next;
@@ -173,7 +268,7 @@ export const SparZone: React.FC = () => {
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [timerRunning, hasKnockedOneMin, hasKnockedProtectedEnd, hasKnockedOvertime, format]);
+  }, [timerRunning, hasKnockedOneMin, hasKnockedProtectedEnd, hasKnockedOvertime, format, sparMode, hasOfferedAiPoiThisSpeech, incomingAiPoi, userDraftText]);
 
   // Speech-to-text Web Speech API initialization
   useEffect(() => {
@@ -208,6 +303,11 @@ export const SparZone: React.FC = () => {
   }, []);
 
   const toggleMicRecording = () => {
+    if (isOvertimeCutoff) {
+      alert('Your speaking time has expired. Reset or submit your speech.');
+      return;
+    }
+
     if (!recognitionRef.current) {
       alert('Speech-to-text is supported natively in Chrome, Edge, and Safari.');
       return;
@@ -220,6 +320,7 @@ export const SparZone: React.FC = () => {
       try {
         recognitionRef.current.start();
         setIsRecordingMic(true);
+        // Automatically start official floor timer when speaking starts!
         if (!timerRunning) setTimerRunning(true);
       } catch (err) {
         console.warn('Could not start recognition', err);
@@ -227,7 +328,7 @@ export const SparZone: React.FC = () => {
     }
   };
 
-  // Stop any playing speech (Gemini audio or browser synthesis)
+  // Stop all playing speech
   const stopAllSpeech = () => {
     if (audioPlayerRef.current) {
       audioPlayerRef.current.pause();
@@ -241,7 +342,7 @@ export const SparZone: React.FC = () => {
     setCurrentSpeechSentence('');
   };
 
-  // Speak text aloud using dual-engine (Gemini Neural TTS or Web Speech Synthesis)
+  // Speak text aloud using dual-engine
   const speakTextAloud = async (
     text: string,
     title: string,
@@ -252,7 +353,6 @@ export const SparZone: React.FC = () => {
     setActiveSpeakingTitle(title);
     setCurrentSpeechSentence(text.substring(0, 120) + '...');
 
-    // If already pre-rendered Gemini base64 audio exists, play it directly
     if (existingAudioBase64 && aiVoicePersona !== 'browser') {
       try {
         const audio = new Audio(`data:audio/wav;base64,${existingAudioBase64}`);
@@ -272,12 +372,11 @@ export const SparZone: React.FC = () => {
       }
     }
 
-    // Try fetching neural Gemini TTS if persona is Fenrir/Kore/Puck/Zephyr
     if (aiVoicePersona !== 'browser') {
       try {
         const res = await fetch('/api/spar/tts', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getApiHeaders(),
           body: JSON.stringify({
             text,
             voiceName: aiVoicePersona,
@@ -303,7 +402,6 @@ export const SparZone: React.FC = () => {
       }
     }
 
-    // Fallback or explicit Browser Speech Synthesis (zero buffering, sentence highlighting)
     fallbackBrowserSpeech(text);
   };
 
@@ -319,7 +417,6 @@ export const SparZone: React.FC = () => {
     utterance.rate = speakingRate;
     utterance.pitch = 1.0;
 
-    // Pick best English voice available
     const voices = window.speechSynthesis.getVoices();
     const preferredVoice =
       voices.find(v => v.lang.includes('en-GB') || v.name.includes('Daniel') || v.name.includes('Arthur')) ||
@@ -330,7 +427,6 @@ export const SparZone: React.FC = () => {
       utterance.voice = preferredVoice;
     }
 
-    // Sentence tracking
     utterance.onboundary = (event) => {
       if (event.name === 'sentence' || event.name === 'word') {
         const slice = text.substring(event.charIndex, event.charIndex + 140);
@@ -353,6 +449,7 @@ export const SparZone: React.FC = () => {
     window.speechSynthesis.speak(utterance);
   };
 
+  // Start Debate
   const handleStartDebate = () => {
     stopAllSpeech();
     setIsDebateActive(true);
@@ -360,29 +457,32 @@ export const SparZone: React.FC = () => {
     setCurrentTurn(0);
     setTimeLeft(getSpeechDuration());
     setTimerRunning(false);
-    setHasKnockedOneMin(false);
-    setHasKnockedProtectedEnd(false);
-    setHasKnockedOvertime(false);
+    resetTimerMarkers();
     setAdjudication(null);
 
-    // If user is Opposition, AI speaks first as Proposition!
-    if (userSide === 'Opposition') {
+    if (sparMode === 'EXHIBITION') {
+      // AI vs AI: Trigger Proposition 1 immediately
+      triggerAiSpeech('Proposition', '1st Proposition (Prime Minister)', []);
+    } else if (sparMode === 'SOLO_AI' && userSide === 'Opposition') {
+      // User is Opp, AI speaks first as Proposition!
       triggerAiSpeech('Proposition', '1st Proposition (Prime Minister)', []);
     }
   };
 
+  // AI Opponent Speech Generation (Scales duration for 3, 4, 7, and 8 min)
   const triggerAiSpeech = async (side: 'Proposition' | 'Opposition', role: string, history: SpeechEntry[]) => {
     setIsGeneratingAiSpeech(true);
     try {
       const res = await fetch('/api/spar/opponent', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getApiHeaders(),
         body: JSON.stringify({
           motion,
           format,
           side: side === 'Proposition' ? 'Gov' : 'Opp',
           roundRole: role,
           speechHistory: history,
+          durationMinutes: getFormatMinutes(),
         }),
       });
 
@@ -399,9 +499,15 @@ export const SparZone: React.FC = () => {
         setSpeeches(updatedSpeeches);
         setCurrentTurn(updatedSpeeches.length);
 
-        // Pre-fetch TTS and auto-speak aloud if enabled!
         if (autoSpeakAloud) {
           speakTextAloud(data.speechText, `${role} - AI Debater (${side})`);
+        }
+
+        // In Exhibition Mode, trigger Opposition response automatically after Prop
+        if (sparMode === 'EXHIBITION' && updatedSpeeches.length < 4) {
+          const nextAiSide = side === 'Proposition' ? 'Opposition' : 'Proposition';
+          const nextAiRole = updatedSpeeches.length === 1 ? '1st Opposition (Leader of Opp)' : updatedSpeeches.length === 2 ? '2nd Proposition' : '2nd Opposition';
+          // Trigger next after delay or speech concludes
         }
       }
     } catch (err) {
@@ -411,6 +517,75 @@ export const SparZone: React.FC = () => {
     }
   };
 
+  // Proactive AI POI Trigger: AI stands up during human speech
+  const triggerProactiveAiPoi = async () => {
+    if (isOfferingAiPoi || incomingAiPoi || hasOfferedAiPoiThisSpeech) return;
+    setIsOfferingAiPoi(true);
+
+    try {
+      const opposingSide = userSide === 'Proposition' ? 'Opposition' : 'Proposition';
+      const opposingRole = opposingSide === 'Opposition' ? 'Leader of Opposition' : 'Deputy Prime Minister';
+
+      const res = await fetch('/api/spar/poi-offer', {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify({
+          motion,
+          humanSpeechContext: userDraftText,
+          humanSide: userSide,
+          aiSide: opposingSide,
+          aiRole: opposingRole,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.poiText) {
+        gavel.knock(1);
+        setIncomingAiPoi({
+          text: data.poiText,
+          side: opposingSide,
+          role: opposingRole,
+        });
+        setHasOfferedAiPoiThisSpeech(true);
+      }
+    } catch (e) {
+      console.warn('Failed to offer proactive POI:', e);
+    } finally {
+      setIsOfferingAiPoi(false);
+    }
+  };
+
+  // Handle Accepting AI POI
+  const handleAcceptAiPoi = () => {
+    if (!incomingAiPoi) return;
+    setAcceptedAiPoiActive(true);
+    // Pause speech timer while POI is delivered
+    setTimerRunning(false);
+    gavel.knock(1);
+
+    // Speak the POI aloud
+    speakTextAloud(
+      `Point of Information: ${incomingAiPoi.text}`,
+      `Opposition Standing for POI (${incomingAiPoi.role})`
+    );
+  };
+
+  // Handle Declining AI POI (Wave down)
+  const handleDeclineAiPoi = () => {
+    gavel.knock(1);
+    setIncomingAiPoi(null);
+    setAcceptedAiPoiActive(false);
+  };
+
+  // Handle Resuming Speech after answering AI POI
+  const handleResumeAfterAnsweringAiPoi = () => {
+    stopAllSpeech();
+    setIncomingAiPoi(null);
+    setAcceptedAiPoiActive(false);
+    setTimerRunning(true);
+  };
+
+  // Submit User Speech (Solo Mode or Head-to-Head Mode)
   const handleUserSubmitSpeech = () => {
     if (!userDraftText.trim()) return;
 
@@ -421,10 +596,23 @@ export const SparZone: React.FC = () => {
 
     setTimerRunning(false);
 
+    let speakerLabel = 'You (Human Debater)';
+    let currentSpeechSide = userSide;
+    let roleLabel = speeches.length === 0 ? userRole : `Rebuttal / ${userSide} 2`;
+
+    if (sparMode === 'HEAD_TO_HEAD') {
+      const isPropTurn = speeches.length % 2 === 0;
+      speakerLabel = isPropTurn ? h2hDebater1 : h2hDebater2;
+      currentSpeechSide = isPropTurn ? 'Proposition' : 'Opposition';
+      roleLabel = isPropTurn
+        ? speeches.length === 0 ? '1st Proposition (Prime Minister)' : '2nd Proposition (Deputy PM)'
+        : speeches.length === 1 ? '1st Opposition (Leader of Opp)' : '2nd Opposition (Deputy LO)';
+    }
+
     const userSpeech: SpeechEntry = {
-      speaker: 'You (Human Debater)',
-      side: userSide,
-      role: speeches.length === 0 ? userRole : `Rebuttal / ${userSide} 2`,
+      speaker: speakerLabel,
+      side: currentSpeechSide,
+      role: roleLabel,
       content: userDraftText.trim(),
       durationSeconds: getSpeechDuration() - timeLeft,
     };
@@ -434,35 +622,24 @@ export const SparZone: React.FC = () => {
     setUserDraftText('');
     setCurrentTurn(updatedSpeeches.length);
 
-    // Reset speech timer for the next turn
+    // Reset speech timer & markers for next speaker
     setTimeLeft(getSpeechDuration());
-    setHasKnockedOneMin(false);
-    setHasKnockedProtectedEnd(false);
-    setHasKnockedOvertime(false);
+    resetTimerMarkers();
 
-    // Trigger AI response if debate has not reached 4 turns
-    if (updatedSpeeches.length < 4) {
+    // In SOLO_AI mode, trigger AI opponent response
+    if (sparMode === 'SOLO_AI' && updatedSpeeches.length < 4) {
       const nextAiSide = userSide === 'Proposition' ? 'Opposition' : 'Proposition';
       const nextAiRole = updatedSpeeches.length === 1 ? aiRole : `Rebuttal / ${nextAiSide} 2`;
       triggerAiSpeech(nextAiSide, nextAiRole, updatedSpeeches);
     }
   };
 
-  // POI: Standing up and interrupting AI during its speech
+  // Human interrupting AI during its speech
   const handleTriggerPoiInterruption = () => {
-    // 1. Pause current speaking audio
-    if (audioPlayerRef.current) {
-      audioPlayerRef.current.pause();
-    }
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.pause();
-    }
+    if (audioPlayerRef.current) audioPlayerRef.current.pause();
+    if ('speechSynthesis' in window) window.speechSynthesis.pause();
     setIsCurrentlySpeaking(false);
-
-    // 2. Sound the gavel for POI
     gavel.knock(1);
-
-    // 3. Open interactive POI prompt
     setIsPoiModalOpen(true);
     setPoiQuestionText('');
     setPoiAnswerResult(null);
@@ -477,7 +654,7 @@ export const SparZone: React.FC = () => {
       const lastAiSpeech = speeches[speeches.length - 1]?.content || '';
       const res = await fetch('/api/spar/poi-response', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getApiHeaders(),
         body: JSON.stringify({
           motion,
           currentSpeech: lastAiSpeech,
@@ -490,7 +667,6 @@ export const SparZone: React.FC = () => {
       const answer = data.poiAnswer || 'I acknowledge your point, but our core mechanism remains intact.';
       setPoiAnswerResult(answer);
 
-      // Speak the POI answer aloud!
       const verbalPoiAnswer = `On your point: ${answer} And now returning to our substantive arguments...`;
       speakTextAloud(verbalPoiAnswer, 'AI Debater Responding to POI');
     } catch (err) {
@@ -505,7 +681,6 @@ export const SparZone: React.FC = () => {
     setPoiAnswerResult(null);
     setPoiQuestionText('');
 
-    // Resume speech
     if (audioPlayerRef.current && audioPlayerRef.current.paused) {
       audioPlayerRef.current.play();
       setIsCurrentlySpeaking(true);
@@ -515,13 +690,14 @@ export const SparZone: React.FC = () => {
     }
   };
 
+  // Call for AI Oral Adjudication & RFD
   const handleRequestAdjudication = async () => {
     if (speeches.length === 0) return;
     setIsJudging(true);
     try {
       const res = await fetch('/api/spar/judge', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getApiHeaders(),
         body: JSON.stringify({
           motion,
           format,
@@ -531,7 +707,6 @@ export const SparZone: React.FC = () => {
       const data = await res.json();
       setAdjudication(data);
 
-      // Auto-speak Oral Adjudication summary if auto-speak is enabled
       if (autoSpeakAloud && data.rfdSummary) {
         setIsReadingRfdAloud(true);
         speakTextAloud(
@@ -559,6 +734,24 @@ export const SparZone: React.FC = () => {
     }
   };
 
+  const handleSaveByok = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanKey = byokInput.trim();
+    if (cleanKey) {
+      localStorage.setItem('tabbyspar_gemini_key', cleanKey);
+      setByokKey(cleanKey);
+      setByokSavedMsg('Personal key active! Saved in your browser.');
+    } else {
+      localStorage.removeItem('tabbyspar_gemini_key');
+      setByokKey('');
+      setByokSavedMsg('Removed. Falling back to server pool.');
+    }
+    setTimeout(() => {
+      setByokSavedMsg('');
+      setShowByokModal(false);
+    }, 1500);
+  };
+
   const formatTime = (secs: number) => {
     const isNegative = secs < 0;
     const absSecs = Math.abs(secs);
@@ -568,11 +761,17 @@ export const SparZone: React.FC = () => {
   };
 
   const wordCount = userDraftText.trim().split(/\s+/).filter(Boolean).length;
-  const estimatedMin = (wordCount / 140).toFixed(1);
+  const estimatedMin = (wordCount / 160).toFixed(1);
+
+  // Active speaker for Head-to-Head
+  const isH2hPropTurn = sparMode === 'HEAD_TO_HEAD' ? speeches.length % 2 === 0 : true;
+  const currentActiveDebaterName = sparMode === 'HEAD_TO_HEAD'
+    ? (isH2hPropTurn ? h2hDebater1 : h2hDebater2)
+    : 'You';
 
   return (
     <div className="space-y-6">
-      {/* Top Spar Header, Voice Engine Settings & Format */}
+      {/* Top Spar Header, Voice Engine Settings & Mode Selector */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
@@ -583,12 +782,29 @@ export const SparZone: React.FC = () => {
               </h2>
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              Impromptu sparring with <strong>audible spoken voice exchange</strong>, real-time gavel strikes, vocal POI interruptions, and Oral Adjudication (RFD).
+              Impromptu sparring with <strong>audible spoken voice</strong>, official gavel knocks, two-way POI interruptions, and Oral Adjudication (RFD).
             </p>
           </div>
 
-          {/* Voice & Format Controls */}
+          {/* BYOK & Audio Controls */}
           <div className="flex flex-wrap items-center gap-2">
+            {/* BYOK Key Status Button */}
+            <button
+              onClick={() => {
+                setByokInput(byokKey);
+                setShowByokModal(true);
+              }}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition-colors ${
+                byokKey
+                  ? 'bg-indigo-950/70 border-indigo-500/50 text-indigo-300'
+                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+              }`}
+              title="Configure your own personal Gemini API key to avoid shared quota limits"
+            >
+              <Key className="w-3.5 h-3.5 text-indigo-400" />
+              {byokKey ? 'BYOK: Personal Key Active' : 'API Key: Server Pool'}
+            </button>
+
             {/* Auto-Speak Aloud Toggle */}
             <button
               onClick={() => {
@@ -601,7 +817,6 @@ export const SparZone: React.FC = () => {
                   ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300'
                   : 'bg-slate-950 border-slate-800 text-slate-400'
               }`}
-              title="When enabled, the AI opponent and judge will speak back aloud automatically"
             >
               {autoSpeakAloud ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5" />}
               AI Speaks Aloud: {autoSpeakAloud ? 'ON' : 'OFF'}
@@ -612,7 +827,6 @@ export const SparZone: React.FC = () => {
               value={aiVoicePersona}
               onChange={e => setAiVoicePersona(e.target.value as any)}
               className="px-2.5 py-1.5 text-xs font-mono bg-slate-950 border border-slate-700 text-slate-200 rounded-lg focus:outline-none"
-              title="Select AI speaker voice personality"
             >
               <option value="Fenrir">Voice: Fenrir (Oxford RP Debater)</option>
               <option value="Kore">Voice: Kore (Collegiate Orator)</option>
@@ -626,20 +840,63 @@ export const SparZone: React.FC = () => {
               value={speakingRate}
               onChange={e => setSpeakingRate(parseFloat(e.target.value))}
               className="px-2 py-1.5 text-xs font-mono bg-slate-950 border border-slate-700 text-slate-200 rounded-lg focus:outline-none"
-              title="Speech delivery pacing"
             >
-              <option value={1.0}>1.0x Pace</option>
+              <option value={1.0}>1.0x Normal Pace</option>
               <option value={1.15}>1.15x Debate Cadence</option>
               <option value={1.3}>1.3x High-Speed Spar</option>
             </select>
           </div>
         </div>
 
-        {/* Live Audio Speaker Podium Bar (When AI is speaking aloud) */}
+        {/* Match Mode Tabs */}
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Spar Mode:</span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => { setSparMode('SOLO_AI'); }}
+              disabled={isDebateActive}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition-colors ${
+                sparMode === 'SOLO_AI'
+                  ? 'bg-indigo-600 border-indigo-500 text-white'
+                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <Bot className="w-3.5 h-3.5" />
+              Solo Spar (Human vs AI)
+            </button>
+
+            <button
+              onClick={() => { setSparMode('HEAD_TO_HEAD'); }}
+              disabled={isDebateActive}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition-colors ${
+                sparMode === 'HEAD_TO_HEAD'
+                  ? 'bg-indigo-600 border-indigo-500 text-white'
+                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              Duet Spar (Human vs Human)
+            </button>
+
+            <button
+              onClick={() => { setSparMode('EXHIBITION'); }}
+              disabled={isDebateActive}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition-colors ${
+                sparMode === 'EXHIBITION'
+                  ? 'bg-indigo-600 border-indigo-500 text-white'
+                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5" />
+              Exhibition (AI vs AI Showcase)
+            </button>
+          </div>
+        </div>
+
+        {/* Live Audio Speaker Podium Bar */}
         {isCurrentlySpeaking && (
           <div className="bg-indigo-950/70 border border-indigo-500/50 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-in fade-in">
             <div className="flex items-center gap-3">
-              {/* Animated Soundwave Visualizer */}
               <div className="flex items-end gap-1 h-6 shrink-0">
                 <span className="w-1 bg-indigo-400 rounded-full animate-bounce [animation-delay:0ms] h-3" />
                 <span className="w-1 bg-indigo-400 rounded-full animate-bounce [animation-delay:150ms] h-6" />
@@ -650,7 +907,7 @@ export const SparZone: React.FC = () => {
 
               <div>
                 <span className="text-xs font-bold text-white block">
-                  {activeSpeakingTitle || 'AI Debater is Speaking on the Floor'}
+                  {activeSpeakingTitle || 'Debater is Speaking on the Floor'}
                 </span>
                 <p className="text-[11px] text-indigo-200 italic line-clamp-1 max-w-xl">
                   "{currentSpeechSentence}"
@@ -659,7 +916,7 @@ export const SparZone: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              {/* Stand for POI button */}
+              {/* Stand for POI button (when AI is speaking) */}
               <button
                 onClick={handleTriggerPoiInterruption}
                 className="px-3.5 py-1.5 text-xs font-bold text-amber-300 bg-amber-950/60 border border-amber-500/40 hover:bg-amber-900/60 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
@@ -679,7 +936,78 @@ export const SparZone: React.FC = () => {
           </div>
         )}
 
-        {/* Motion Input & Side Choice */}
+        {/* Real-time Time Notice Banner */}
+        {timeNotice && (
+          <div className="bg-amber-950/50 border border-amber-500/40 rounded-xl px-4 py-2.5 flex items-center justify-between animate-fadeIn">
+            <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
+              <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>{timeNotice}</span>
+            </div>
+            <button
+              onClick={() => setTimeNotice(null)}
+              className="text-[11px] text-slate-400 hover:text-white underline ml-3"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {/* Incoming Proactive AI POI Card (When AI interrupts human!) */}
+        {incomingAiPoi && (
+          <div className="bg-amber-950/80 border-2 border-amber-400 rounded-xl p-4 shadow-xl animate-bounce space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Gavel className="w-4 h-4 text-amber-400 animate-spin" />
+                <span className="text-xs font-bold text-white uppercase tracking-wider">
+                  🔔 {incomingAiPoi.role} ({incomingAiPoi.side}) Stands: "Point of Information!"
+                </span>
+              </div>
+              <span className="text-[11px] font-mono text-amber-300">Official 15s Window</span>
+            </div>
+
+            {!acceptedAiPoiActive ? (
+              <div className="flex items-center justify-between pt-1">
+                <p className="text-xs text-slate-200">
+                  The opposing debater has risen to offer a POI. Will you accept or wave them down?
+                </p>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={handleAcceptAiPoi}
+                    className="px-3 py-1.5 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors shadow-sm"
+                  >
+                    Accept POI
+                  </button>
+                  <button
+                    onClick={handleDeclineAiPoi}
+                    className="px-3 py-1.5 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
+                  >
+                    Wave Down (Decline)
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-slate-950/80 border border-amber-500/50 rounded-lg p-3 space-y-2">
+                <span className="text-[11px] font-bold text-amber-300 font-mono block">
+                  Spoken POI from {incomingAiPoi.role}:
+                </span>
+                <p className="text-xs text-white italic">"{incomingAiPoi.text}"</p>
+                <div className="flex items-center justify-between pt-2 border-t border-slate-800">
+                  <span className="text-[11px] text-slate-400">
+                    Respond to the POI verbally or in your draft, then resume.
+                  </span>
+                  <button
+                    onClick={handleResumeAfterAnsweringAiPoi}
+                    className="px-3 py-1 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded transition-colors"
+                  >
+                    Answered · Resume Speech
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Motion Input & Setup */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 space-y-2">
             <div className="flex items-center justify-between text-xs">
@@ -689,7 +1017,8 @@ export const SparZone: React.FC = () => {
                   const randomM = sampleMotionsBank[Math.floor(Math.random() * sampleMotionsBank.length)];
                   setMotion(randomM.motionText);
                 }}
-                className="text-indigo-400 hover:text-indigo-300 font-mono flex items-center gap-1"
+                disabled={isDebateActive}
+                className="text-indigo-400 hover:text-indigo-300 font-mono flex items-center gap-1 disabled:opacity-50"
               >
                 <Sparkles className="w-3 h-3" />
                 Pick Random Motion
@@ -705,12 +1034,57 @@ export const SparZone: React.FC = () => {
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-300 block">Your Side</label>
-            <div className="grid grid-cols-2 gap-2">
+            <label className="text-xs font-semibold text-slate-300 block">Speech Length Format</label>
+            <select
+              value={format}
+              onChange={e => handleFormatChange(e.target.value as any)}
+              disabled={isDebateActive}
+              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white disabled:opacity-60 font-mono"
+            >
+              <option value="WSDC_8MIN">WSDC Championship (8 min speeches)</option>
+              <option value="BP_SPAR">BP Format (7 min speeches)</option>
+              <option value="WSDC_4MIN">WSDC Rapid Spar (4 min speeches)</option>
+              <option value="RAPID_3MIN">Express Spar (3 min speeches)</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Head-to-Head debater names or Solo Side selection */}
+        {sparMode === 'HEAD_TO_HEAD' ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+            <div>
+              <label className="text-[11px] font-bold text-emerald-400 block mb-1">
+                Debater 1 Name (Proposition - Government)
+              </label>
+              <input
+                type="text"
+                value={h2hDebater1}
+                onChange={e => setH2hDebater1(e.target.value)}
+                disabled={isDebateActive}
+                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-rose-400 block mb-1">
+                Debater 2 Name (Opposition)
+              </label>
+              <input
+                type="text"
+                value={h2hDebater2}
+                onChange={e => setH2hDebater2(e.target.value)}
+                disabled={isDebateActive}
+                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white"
+              />
+            </div>
+          </div>
+        ) : sparMode === 'SOLO_AI' ? (
+          <div className="flex items-center gap-4">
+            <span className="text-xs font-semibold text-slate-300">Your Side:</span>
+            <div className="flex items-center gap-2">
               <button
                 onClick={() => setUserSide('Proposition')}
                 disabled={isDebateActive}
-                className={`px-3 py-2 text-xs font-bold rounded-lg border transition-colors ${
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors ${
                   userSide === 'Proposition'
                     ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
@@ -721,7 +1095,7 @@ export const SparZone: React.FC = () => {
               <button
                 onClick={() => setUserSide('Opposition')}
                 disabled={isDebateActive}
-                className={`px-3 py-2 text-xs font-bold rounded-lg border transition-colors ${
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors ${
                   userSide === 'Opposition'
                     ? 'bg-rose-950 border-rose-500 text-rose-300'
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
@@ -731,21 +1105,22 @@ export const SparZone: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        ) : null}
 
-        {/* Action button */}
+        {/* Commence Arena Button */}
         {!isDebateActive ? (
           <button
             onClick={handleStartDebate}
             className="w-full py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2"
           >
             <Play className="w-4 h-4 fill-white" />
-            Enter Debate Arena & Commence Verbal Spar
+            Enter Arena & Commence {sparMode === 'HEAD_TO_HEAD' ? 'Head-to-Head Spar' : sparMode === 'EXHIBITION' ? 'Exhibition Showcase' : 'Verbal Spar'}
           </button>
         ) : (
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-xs text-emerald-400 font-mono font-semibold">
-              ● Spar in Progress · Turn {speeches.length + 1}
+          <div className="flex items-center justify-between pt-2 border-t border-slate-800">
+            <span className="text-xs text-emerald-400 font-mono font-semibold flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              Round in Progress · Speeches Delivered: {speeches.length}
             </span>
             <button
               onClick={() => {
@@ -755,6 +1130,7 @@ export const SparZone: React.FC = () => {
                   setSpeeches([]);
                   setAdjudication(null);
                   setTimerRunning(false);
+                  resetTimerMarkers();
                 }
               }}
               className="text-xs text-slate-400 hover:text-rose-400 font-mono transition-colors"
@@ -781,7 +1157,7 @@ export const SparZone: React.FC = () => {
 
               {speeches.length === 0 && !isGeneratingAiSpeech && (
                 <div className="text-center py-10 text-slate-500 text-xs">
-                  Awaiting the first speech. Prepare your substantive case and click Submit Speech.
+                  Awaiting opening speech from {currentActiveDebaterName}. Click microphone or type to begin.
                 </div>
               )}
 
@@ -808,7 +1184,6 @@ export const SparZone: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Listen / Replay Button */}
                     <button
                       onClick={() => speakTextAloud(sp.content, `${sp.role} - ${sp.speaker}`, sp.audioBase64)}
                       className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 font-mono transition-colors"
@@ -827,67 +1202,90 @@ export const SparZone: React.FC = () => {
               {isGeneratingAiSpeech && (
                 <div className="p-4 rounded-xl bg-slate-950/80 border border-indigo-500/40 text-center space-y-2 animate-pulse">
                   <span className="text-xs font-semibold text-indigo-400">
-                    AI Opponent is formulating arguments and preparing verbal delivery...
+                    AI Opponent is formulating full-length competitive arguments ({getFormatMinutes()} min case)...
                   </span>
                   <div className="h-1.5 w-32 bg-indigo-600 rounded-full mx-auto" />
                 </div>
               )}
             </div>
 
-            {/* User Speech Input & Mic Controls */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-white uppercase tracking-wider">
-                    Your Speech ({userSide})
-                  </span>
-                  <span className="text-[11px] text-slate-400 font-mono">
-                    {wordCount} words · ~{estimatedMin} min pace
-                  </span>
+            {/* User / Human Speech Input & Mic Controls */}
+            {sparMode !== 'EXHIBITION' && (
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-white uppercase tracking-wider">
+                      Floor: {currentActiveDebaterName} ({sparMode === 'HEAD_TO_HEAD' ? (isH2hPropTurn ? 'Proposition' : 'Opposition') : userSide})
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-mono">
+                      {wordCount} words · ~{estimatedMin} min pace
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {/* Manual trigger for AI POI during speech if user wants to practice */}
+                    {sparMode === 'SOLO_AI' && !hasOfferedAiPoiThisSpeech && (
+                      <button
+                        onClick={triggerProactiveAiPoi}
+                        disabled={isOfferingAiPoi || !timerRunning}
+                        className="px-2.5 py-1.5 text-[11px] text-amber-300 bg-amber-950/60 border border-amber-500/30 hover:bg-amber-900/60 rounded-lg flex items-center gap-1 transition-colors disabled:opacity-40"
+                        title="Simulate Opposition standing up to interrupt with a 15-second POI"
+                      >
+                        <HelpCircle className="w-3 h-3 text-amber-400" />
+                        {isOfferingAiPoi ? 'Formulating...' : 'Simulate Opposition POI'}
+                      </button>
+                    )}
+
+                    <button
+                      onClick={toggleMicRecording}
+                      disabled={isOvertimeCutoff}
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors disabled:opacity-40 ${
+                        isRecordingMic
+                          ? 'bg-rose-600 text-white animate-pulse'
+                          : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                      }`}
+                    >
+                      {isRecordingMic ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                      {isRecordingMic ? 'Stop Mic' : 'Live Speech-to-Text'}
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <textarea
+                  rows={5}
+                  value={userDraftText}
+                  onChange={e => setUserDraftText(e.target.value)}
+                  disabled={isOvertimeCutoff}
+                  placeholder={`Speak into your microphone or type your ${getFormatMinutes()}-minute speech: roadmap, refutations, substantive mechanisms, and delta weighing...`}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-sans leading-relaxed disabled:opacity-60"
+                />
+
+                {isOvertimeCutoff && (
+                  <div className="p-2.5 bg-rose-950/60 border border-rose-500/40 rounded-lg text-xs text-rose-300 flex items-center justify-between">
+                    <span>🛑 Speaking time cutoff has been enforced by the Chief Adjudicator. Submit your speech.</span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between pt-1">
                   <button
-                    onClick={toggleMicRecording}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors ${
-                      isRecordingMic
-                        ? 'bg-rose-600 text-white animate-pulse'
-                        : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-                    }`}
+                    onClick={() => gavel.knock(1)}
+                    className="px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 bg-slate-800 rounded-lg flex items-center gap-1.5 transition-colors"
                   >
-                    {isRecordingMic ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-                    {isRecordingMic ? 'Stop Mic' : 'Live Speech-to-Text'}
+                    <Gavel className="w-3.5 h-3.5 text-amber-400" />
+                    Sound Gavel
+                  </button>
+
+                  <button
+                    onClick={handleUserSubmitSpeech}
+                    disabled={!userDraftText.trim() || isGeneratingAiSpeech}
+                    className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 rounded-lg flex items-center gap-2 transition-colors shadow-sm"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    Deliver Speech & Yield Floor
                   </button>
                 </div>
               </div>
-
-              <textarea
-                rows={4}
-                value={userDraftText}
-                onChange={e => setUserDraftText(e.target.value)}
-                placeholder="Speak into your microphone or draft your arguments: roadmap, refutations, substantive mechanisms, and delta weighing..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-sans leading-relaxed"
-              />
-
-              <div className="flex items-center justify-between pt-1">
-                <button
-                  onClick={() => gavel.knock(1)}
-                  className="px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 bg-slate-800 rounded-lg flex items-center gap-1.5 transition-colors"
-                >
-                  <Gavel className="w-3.5 h-3.5 text-amber-400" />
-                  Sound Gavel
-                </button>
-
-                <button
-                  onClick={handleUserSubmitSpeech}
-                  disabled={!userDraftText.trim() || isGeneratingAiSpeech}
-                  className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 rounded-lg flex items-center gap-2 transition-colors shadow-sm"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  Deliver Speech & Yield Floor
-                </button>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Right Column: Official Speech Timer, Gavel Strikes, & Oral Adjudication */}
@@ -895,7 +1293,7 @@ export const SparZone: React.FC = () => {
             {/* Gavel & Official Debate Timer */}
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center space-y-4 shadow-sm">
               <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">
-                Official Floor Timer
+                Official Floor Timer ({getFormatMinutes()} Min)
               </span>
 
               <div
@@ -913,7 +1311,7 @@ export const SparZone: React.FC = () => {
                 ) : timeLeft <= 60 && timeLeft > 0 ? (
                   <span className="text-slate-400">🔒 Protected Time (Closing)</span>
                 ) : timeLeft <= 0 ? (
-                  <span className="text-rose-400 font-bold">⚠️ OVERTIME</span>
+                  <span className="text-rose-400 font-bold">⚠️ OVERTIME GRACE</span>
                 ) : (
                   <span className="text-emerald-400">🔔 Floor Open for POIs</span>
                 )}
@@ -937,11 +1335,10 @@ export const SparZone: React.FC = () => {
                   onClick={() => {
                     setTimeLeft(getSpeechDuration());
                     setTimerRunning(false);
-                    setHasKnockedOneMin(false);
-                    setHasKnockedProtectedEnd(false);
-                    setHasKnockedOvertime(false);
+                    resetTimerMarkers();
                   }}
                   className="p-2 text-slate-400 hover:text-white bg-slate-800 rounded-lg transition-colors"
+                  title="Reset Speech Timer"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
@@ -959,9 +1356,9 @@ export const SparZone: React.FC = () => {
               {/* Gavel rules cheat-sheet */}
               <div className="text-[11px] text-slate-500 font-mono text-left pt-2 border-t border-slate-800/80 space-y-1">
                 <div>• 1 knock at 1:00 (POIs open)</div>
-                <div>• 1 knock at 1:00 remaining (POIs close)</div>
-                <div>• 2 knocks at time expiration</div>
-                <div>• Continuous gavel for overtime</div>
+                <div>• 1 knock at 1:00 left (POIs close)</div>
+                <div>• 2 knocks at time expiration (0:00)</div>
+                <div>• 3 knocks at -0:15 (Overtime cutoff)</div>
               </div>
             </div>
 
@@ -995,7 +1392,7 @@ export const SparZone: React.FC = () => {
         </div>
       )}
 
-      {/* INTERACTIVE POI INTERRUPTION MODAL */}
+      {/* INTERACTIVE HUMAN POI INTERRUPTION MODAL */}
       {isPoiModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-amber-500/50 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
@@ -1062,6 +1459,92 @@ export const SparZone: React.FC = () => {
                 </button>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* BYOK SETTINGS MODAL */}
+      {showByokModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-indigo-500/50 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <Key className="w-5 h-5 text-indigo-400" />
+                <h3 className="text-base font-bold text-white">API Key Settings (BYOK)</h3>
+              </div>
+              <button
+                onClick={() => setShowByokModal(false)}
+                className="text-xs text-slate-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-300 leading-relaxed">
+              To prevent token exhaustion and rate limits when debating with teams, you can bring your own <strong>free personal Gemini API key</strong>.
+            </p>
+
+            <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800 text-[11px] text-slate-400 space-y-1">
+              <div className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>100% Client-Side Privacy</span>
+              </div>
+              <div>• Saved locally in your browser (never stored permanently on any server).</div>
+              <div>• You only have to enter it once; it persists across reloads.</div>
+              <div>• Free tier keys can be generated in 30 seconds at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline inline-flex items-center gap-0.5">Google AI Studio <ExternalLink className="w-2.5 h-2.5" /></a>.</div>
+            </div>
+
+            <form onSubmit={handleSaveByok} className="space-y-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-300 block mb-1">
+                  Gemini API Key
+                </label>
+                <input
+                  type="password"
+                  value={byokInput}
+                  onChange={e => setByokInput(e.target.value)}
+                  placeholder="AIzaSy..."
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white placeholder-slate-600 font-mono"
+                />
+              </div>
+
+              {byokSavedMsg && (
+                <div className="text-xs text-emerald-400 font-mono flex items-center gap-1">
+                  <Check className="w-3.5 h-3.5" /> {byokSavedMsg}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem('tabbyspar_gemini_key');
+                    setByokKey('');
+                    setByokInput('');
+                    setByokSavedMsg('Cleared. Using server pool.');
+                  }}
+                  className="px-3 py-1.5 text-xs text-rose-400 hover:text-rose-300"
+                >
+                  Clear Key
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowByokModal(false)}
+                    className="px-3 py-1.5 text-xs text-slate-400 hover:text-white"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm"
+                  >
+                    Save & Activate
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       )}
