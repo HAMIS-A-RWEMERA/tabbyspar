@@ -212,7 +212,7 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Round Navigation Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[#111318] border border-zinc-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
           {tournament.rounds.map(r => (
             <button
@@ -220,15 +220,15 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
               onClick={() => setSelectedRoundNum(r.number)}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap flex items-center gap-2 ${
                 selectedRoundNum === r.number
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-orange-600 text-white shadow-sm'
+                  : 'bg-zinc-800/90 text-zinc-300 hover:bg-zinc-700'
               }`}
             >
               <span>Round {r.number}</span>
               {r.isCompleted ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
               ) : (
-                <Clock className="w-3.5 h-3.5 text-amber-400" />
+                <Clock className="w-3.5 h-3.5 text-zinc-200" />
               )}
             </button>
           ))}
@@ -239,10 +239,10 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
           <button
             onClick={handlePublishCloud}
             disabled={isPublishingCloud}
-            className="px-3 py-1.5 text-xs font-semibold text-emerald-300 bg-emerald-950/70 border border-emerald-500/30 hover:bg-emerald-900/60 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            className="px-3 py-1.5 text-xs font-semibold text-zinc-100 bg-zinc-800/90 border border-zinc-500/50 hover:bg-zinc-700 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
             title="Publish room PINs to PostgreSQL for live phone ballots"
           >
-            <Cloud className="w-3.5 h-3.5" />
+            <Cloud className="w-3.5 h-3.5 text-zinc-200" />
             {isPublishingCloud ? 'Publishing...' : 'Publish to Cloud SQL (PINs)'}
           </button>
 
@@ -250,17 +250,17 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
           {onOpenMobilePortal && (
             <button
               onClick={onOpenMobilePortal}
-              className="px-3 py-1.5 text-xs font-semibold text-amber-300 bg-amber-950/70 border border-amber-500/30 hover:bg-amber-900/60 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="px-3 py-1.5 text-xs font-semibold text-orange-200 bg-orange-950/60 border border-orange-500/40 hover:bg-orange-900/60 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
               title="Open Mobile Ballot Submission Portal"
             >
-              <Smartphone className="w-3.5 h-3.5" />
+              <Smartphone className="w-3.5 h-3.5 text-orange-400" />
               Mobile Judge Portal
             </button>
           )}
 
           <button
             onClick={handleGenerateNextRound}
-            className="px-3 py-1.5 text-xs font-semibold text-indigo-300 bg-indigo-950/70 border border-indigo-500/30 hover:bg-indigo-900/60 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            className="px-3 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
             Generate Next Swiss Round
@@ -269,24 +269,24 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
       </div>
 
       {cloudStatusMessage && (
-        <div className="p-2.5 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-xs text-emerald-300 font-mono text-center flex items-center justify-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="p-2.5 bg-zinc-900 border border-orange-500/40 rounded-xl text-xs text-orange-200 font-mono text-center flex items-center justify-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-orange-400" />
           {cloudStatusMessage}
         </div>
       )}
 
       {/* Round Motion Card */}
       {motionObj && (
-        <div className="bg-gradient-to-r from-slate-900 via-indigo-950/20 to-slate-900 border border-slate-800 rounded-xl p-5">
+        <div className="bg-gradient-to-r from-[#111318] via-orange-950/20 to-[#111318] border border-zinc-800 rounded-xl p-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-400">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-orange-400">
               Motion · Round {selectedRoundNum} ({motionObj.category})
             </span>
             <button
               onClick={() => onStartPrepTimer(tournament.prepTimeMinutes, motionObj.motionText)}
-              className="text-xs text-indigo-300 hover:text-white flex items-center gap-1.5 font-medium transition-colors"
+              className="text-xs text-zinc-200 hover:text-orange-300 flex items-center gap-1.5 font-medium transition-colors"
             >
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className="w-3.5 h-3.5 text-orange-400" />
               Start {tournament.prepTimeMinutes}m Prep Clock
             </button>
           </div>
@@ -294,7 +294,7 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
             "{motionObj.motionText}"
           </h3>
           {motionObj.infoSlide && (
-            <p className="mt-2 text-xs text-slate-400 bg-slate-950/60 p-2.5 rounded border border-slate-800/80">
+            <p className="mt-2 text-xs text-zinc-400 bg-zinc-950/60 p-2.5 rounded border border-zinc-800/80">
               {motionObj.infoSlide}
             </p>
           )}
@@ -302,17 +302,17 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
       )}
 
       {/* Pairings List */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div className="bg-[#111318] border border-zinc-800 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
           <h3 className="text-sm font-bold text-white">
             {currentRoundObj?.name || `Round ${selectedRoundNum}`} Pairings & Adjudications
           </h3>
-          <span className="text-xs text-slate-400 font-mono">
+          <span className="text-xs text-zinc-400 font-mono">
             {currentRoundObj?.pairings.length || 0} Rooms Allocated
           </span>
         </div>
 
-        <div className="divide-y divide-slate-800/80">
+        <div className="divide-y divide-zinc-800/80">
           {currentRoundObj?.pairings.map((p, idx) => {
             const govTeam = tournament.teams.find(t => t.id === p.govTeamId);
             const oppTeam = tournament.teams.find(t => t.id === p.oppTeamId);
@@ -325,15 +325,15 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
               >
                 {/* Room identifier */}
                 <div className="lg:w-36 shrink-0 space-y-1">
-                  <span className="text-xs font-mono font-semibold text-slate-400 uppercase block">
+                  <span className="text-xs font-mono font-semibold text-zinc-300 uppercase block">
                     {p.roomName}
                   </span>
-                  <span className="text-[11px] text-slate-500 font-mono block">
+                  <span className="text-[11px] text-zinc-500 font-mono block">
                     Match #{idx + 1}
                   </span>
                   {cloudPublishedRooms[p.roomName] && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold bg-amber-950 border border-amber-500/40 text-amber-300 px-1.5 py-0.5 rounded">
-                      <Key className="w-2.5 h-2.5 text-amber-400" />
+                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold bg-orange-950/70 border border-orange-500/40 text-orange-300 px-1.5 py-0.5 rounded">
+                      <Key className="w-2.5 h-2.5 text-orange-400" />
                       PIN: {cloudPublishedRooms[p.roomName]}
                     </span>
                   )}
@@ -342,37 +342,37 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
                 {/* Matchup details */}
                 <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Gov */}
-                  <div className="bg-slate-950/50 border border-slate-800/80 rounded-lg p-3">
+                  <div className="bg-[#090a0d]/80 border border-zinc-800 rounded-lg p-3">
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="font-semibold text-emerald-400 uppercase text-[10px] tracking-wider">
                         Proposition
                       </span>
-                      <span className="text-slate-400 font-mono tabular-nums">
+                      <span className="text-zinc-400 font-mono tabular-nums">
                         {govTeam?.points || 0} Wins
                       </span>
                     </div>
                     <span className="text-sm font-bold text-white block truncate">
                       {govTeam?.name || 'Gov Team'}
                     </span>
-                    <span className="text-xs text-slate-400 block truncate">
+                    <span className="text-xs text-zinc-400 block truncate">
                       {govTeam?.institution}
                     </span>
                   </div>
 
                   {/* Opp */}
-                  <div className="bg-slate-950/50 border border-slate-800/80 rounded-lg p-3">
+                  <div className="bg-[#090a0d]/80 border border-zinc-800 rounded-lg p-3">
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="font-semibold text-rose-400 uppercase text-[10px] tracking-wider">
                         Opposition
                       </span>
-                      <span className="text-slate-400 font-mono tabular-nums">
+                      <span className="text-zinc-400 font-mono tabular-nums">
                         {oppTeam?.points || 0} Wins
                       </span>
                     </div>
                     <span className="text-sm font-bold text-white block truncate">
                       {oppTeam?.name || 'Opp Team'}
                     </span>
-                    <span className="text-xs text-slate-400 block truncate">
+                    <span className="text-xs text-zinc-400 block truncate">
                       {oppTeam?.institution}
                     </span>
                   </div>
@@ -380,13 +380,13 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
 
                 {/* Adjudicators */}
                 <div className="lg:w-56 shrink-0">
-                  <span className="text-[10px] uppercase font-mono text-slate-500 block">
+                  <span className="text-[10px] uppercase font-mono text-zinc-500 block">
                     Adjudicator Panel
                   </span>
-                  <span className="text-xs font-semibold text-slate-200 block truncate mt-0.5">
+                  <span className="text-xs font-semibold text-zinc-100 block truncate mt-0.5">
                     {chairJudge?.name || 'Chair Assigned'}
                   </span>
-                  <span className="text-[11px] text-slate-400 block truncate">
+                  <span className="text-[11px] text-zinc-400 block truncate">
                     Score: {chairJudge?.score || '7.5'} · {chairJudge?.institution}
                   </span>
                 </div>
@@ -399,12 +399,12 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         {p.wsdcBallot?.winner || 'Decided'}
                       </span>
-                      <span className="block text-[10px] text-slate-400 font-mono tabular-nums">
+                      <span className="block text-[10px] text-zinc-400 font-mono tabular-nums">
                         {p.wsdcBallot?.govTotal?.toFixed(1)} - {p.wsdcBallot?.oppTotal?.toFixed(1)}
                       </span>
                     </div>
                   ) : (
-                    <span className="text-xs text-amber-400/90 font-medium flex items-center gap-1">
+                    <span className="text-xs text-orange-300 font-medium flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
                       Pending
                     </span>
@@ -412,7 +412,7 @@ export const PairingsView: React.FC<PairingsViewProps> = ({
 
                   <button
                     onClick={() => setActiveBallotPairing(p)}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors whitespace-nowrap shadow-sm"
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-zinc-800 hover:bg-zinc-700 border border-zinc-600/80 rounded-lg transition-colors whitespace-nowrap shadow-sm"
                   >
                     {p.ballotSubmitted ? 'Edit Ballot' : 'Enter Ballot'}
                   </button>

@@ -109,12 +109,12 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Tab Switcher & Action */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-950 rounded-lg border border-slate-800">
+      <div className="bg-[#111318] border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-1.5 p-1 bg-[#090a0d] rounded-lg border border-zinc-800">
           <button
             onClick={() => setActiveTab('teams')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap flex items-center gap-1.5 ${
-              activeTab === 'teams' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+              activeTab === 'teams' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-white'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -123,7 +123,7 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
           <button
             onClick={() => setActiveTab('judges')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap flex items-center gap-1.5 ${
-              activeTab === 'judges' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+              activeTab === 'judges' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-white'
             }`}
           >
             <ShieldAlert className="w-3.5 h-3.5" />
@@ -135,7 +135,7 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
           {activeTab === 'teams' ? (
             <button
               onClick={() => setShowAddTeam(!showAddTeam)}
-              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-orange-600 hover:bg-orange-500 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" />
               Register New Team
@@ -143,7 +143,7 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
           ) : (
             <button
               onClick={() => setShowAddJudge(!showAddJudge)}
-              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-orange-600 hover:bg-orange-500 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" />
               Register Adjudicator
@@ -154,60 +154,60 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
 
       {/* ADD TEAM FORM */}
       {showAddTeam && (
-        <form onSubmit={handleAddTeam} className="bg-slate-900 border border-indigo-500/30 rounded-xl p-5 space-y-4">
+        <form onSubmit={handleAddTeam} className="bg-[#111318] border border-orange-500/30 rounded-xl p-5 space-y-4">
           <h4 className="text-sm font-bold text-white">Add New Debate Team</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Team Name</label>
+              <label className="block text-xs text-zinc-400 mb-1">Team Name</label>
               <input
                 type="text"
                 required
                 value={newTeamName}
                 onChange={e => setNewTeamName(e.target.value)}
                 placeholder="e.g. Oxford Union Alpha"
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Institution / School</label>
+              <label className="block text-xs text-zinc-400 mb-1">Institution / School</label>
               <input
                 type="text"
                 value={newTeamInstitution}
                 onChange={e => setNewTeamInstitution(e.target.value)}
                 placeholder="e.g. Oxford University"
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Speaker 1</label>
+              <label className="block text-xs text-zinc-400 mb-1">Speaker 1</label>
               <input
                 type="text"
                 value={speaker1}
                 onChange={e => setSpeaker1(e.target.value)}
                 placeholder="First Speaker"
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Speaker 2</label>
+              <label className="block text-xs text-zinc-400 mb-1">Speaker 2</label>
               <input
                 type="text"
                 value={speaker2}
                 onChange={e => setSpeaker2(e.target.value)}
                 placeholder="Second Speaker"
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Speaker 3</label>
+              <label className="block text-xs text-zinc-400 mb-1">Speaker 3</label>
               <input
                 type="text"
                 value={speaker3}
                 onChange={e => setSpeaker3(e.target.value)}
                 placeholder="Third Speaker"
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
           </div>
@@ -215,13 +215,13 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAddTeam(false)}
-              className="px-3 py-1.5 text-xs text-slate-400 hover:text-white"
+              className="px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-lg"
+              className="px-4 py-1.5 text-xs font-semibold text-white bg-orange-600 rounded-lg"
             >
               Save Team
             </button>
@@ -231,32 +231,32 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
 
       {/* ADD JUDGE FORM */}
       {showAddJudge && (
-        <form onSubmit={handleAddJudge} className="bg-slate-900 border border-indigo-500/30 rounded-xl p-5 space-y-4">
+        <form onSubmit={handleAddJudge} className="bg-[#111318] border border-orange-500/30 rounded-xl p-5 space-y-4">
           <h4 className="text-sm font-bold text-white">Add Adjudicator & Accreditation</h4>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Judge Name</label>
+              <label className="block text-xs text-zinc-400 mb-1">Judge Name</label>
               <input
                 type="text"
                 required
                 value={newJudgeName}
                 onChange={e => setNewJudgeName(e.target.value)}
                 placeholder="e.g. Maya Chen"
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Institution</label>
+              <label className="block text-xs text-zinc-400 mb-1">Institution</label>
               <input
                 type="text"
                 value={newJudgeInstitution}
                 onChange={e => setNewJudgeInstitution(e.target.value)}
                 placeholder="e.g. Harvard Debating Union"
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Ranking Score (1 - 10)</label>
+              <label className="block text-xs text-zinc-400 mb-1">Ranking Score (1 - 10)</label>
               <input
                 type="number"
                 step="0.1"
@@ -264,12 +264,12 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
                 max="10"
                 value={newJudgeScore}
                 onChange={e => setNewJudgeScore(parseFloat(e.target.value) || 8.0)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white font-mono"
+                className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white font-mono"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">
+            <label className="block text-xs text-zinc-400 mb-1">
               Institutional Clashes (comma separated)
             </label>
             <input
@@ -277,20 +277,20 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
               value={newJudgeClashes}
               onChange={e => setNewJudgeClashes(e.target.value)}
               placeholder="e.g. Oxford University, Team Canada Red"
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+              className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setShowAddJudge(false)}
-              className="px-3 py-1.5 text-xs text-slate-400 hover:text-white"
+              className="px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-lg"
+              className="px-4 py-1.5 text-xs font-semibold text-white bg-orange-600 rounded-lg"
             >
               Save Adjudicator
             </button>
@@ -304,31 +304,31 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
           {tournament.teams.map(team => (
             <div
               key={team.id}
-              className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between"
+              className="bg-[#111318] border border-zinc-800 rounded-xl p-4 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div>
                     <h4 className="text-sm font-bold text-white">{team.name}</h4>
-                    <span className="text-xs text-slate-400">{team.institution}</span>
+                    <span className="text-xs text-zinc-400">{team.institution}</span>
                   </div>
                   <button
                     onClick={() => handleDeleteTeam(team.id)}
-                    className="text-slate-500 hover:text-rose-400 p-1"
+                    className="text-zinc-500 hover:text-rose-400 p-1"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="pt-2 border-t border-slate-800/80">
-                  <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1">
+                <div className="pt-2 border-t border-zinc-800/80">
+                  <span className="text-[10px] font-mono uppercase text-zinc-500 block mb-1">
                     Speakers Roster
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {team.speakers.map(s => (
                       <span
                         key={s.id}
-                        className="text-xs text-slate-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800"
+                        className="text-xs text-zinc-200 bg-[#090a0d] px-2 py-0.5 rounded border border-zinc-800"
                       >
                         {s.name} {s.isNovice && '(Novice)'}
                       </span>
@@ -337,9 +337,9 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
+              <div className="mt-4 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs font-mono">
                 <span className="text-emerald-400 font-semibold">{team.points} Wins</span>
-                <span className="text-slate-400">{team.totalSpeakerScore.toFixed(1)} Pts</span>
+                <span className="text-zinc-400">{team.totalSpeakerScore.toFixed(1)} Pts</span>
               </div>
             </div>
           ))}
@@ -350,24 +350,24 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
           {tournament.adjudicators.map(judge => (
             <div
               key={judge.id}
-              className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between"
+              className="bg-[#111318] border border-zinc-800 rounded-xl p-4 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div>
                     <h4 className="text-sm font-bold text-white">{judge.name}</h4>
-                    <span className="text-xs text-slate-400">{judge.institution}</span>
+                    <span className="text-xs text-zinc-400">{judge.institution}</span>
                   </div>
                   <button
                     onClick={() => handleDeleteJudge(judge.id)}
-                    className="text-slate-500 hover:text-rose-400 p-1"
+                    className="text-zinc-500 hover:text-rose-400 p-1"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
 
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-indigo-950 border border-indigo-500/30 text-indigo-300 rounded">
+                  <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-orange-950 border border-orange-500/30 text-orange-300 rounded">
                     Score: {judge.score.toFixed(1)}
                   </span>
                   {judge.isChair && (
@@ -378,7 +378,7 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
                 </div>
 
                 <div>
-                  <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1">
+                  <span className="text-[10px] font-mono uppercase text-zinc-500 block mb-1">
                     Conflict Clashes
                   </span>
                   {judge.institutionClashes.length > 0 ? (
@@ -393,7 +393,7 @@ export const TeamsAdjudicatorsView: React.FC<TeamsAdjudicatorsViewProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <span className="text-xs text-slate-500 italic">No declared conflicts</span>
+                    <span className="text-xs text-zinc-500 italic">No declared conflicts</span>
                   )}
                 </div>
               </div>

@@ -42,20 +42,20 @@ export const PrepTimerModal: React.FC<PrepTimerModalProps> = ({
   const s = timeLeftSeconds % 60;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-8 shadow-2xl text-center space-y-6">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-          <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+    <div className="fixed inset-0 z-50 bg-[#090a0d]/85 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="bg-[#111318] border border-zinc-800 rounded-2xl max-w-2xl w-full p-8 shadow-2xl text-center space-y-6">
+        <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
             <Clock className="w-4 h-4" />
             Official Motion Prep Clock
           </span>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1">
+          <button onClick={onClose} className="text-zinc-400 hover:text-white p-1">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="space-y-2">
-          <span className="text-xs text-slate-400 uppercase font-mono">Current Motion</span>
+          <span className="text-xs text-zinc-400 uppercase font-mono">Current Motion</span>
           <h3 className="text-lg font-bold text-white max-w-xl mx-auto leading-relaxed">
             "{motionText}"
           </h3>
@@ -69,7 +69,7 @@ export const PrepTimerModal: React.FC<PrepTimerModalProps> = ({
           >
             {m}:{s < 10 ? '0' : ''}{s}
           </div>
-          <span className="text-xs text-slate-400 font-mono mt-3 block">
+          <span className="text-xs text-zinc-400 font-mono mt-3 block">
             {timeLeftSeconds <= 0
               ? 'Prep Time Expired! Debaters Take Your Seats.'
               : isRunning
@@ -94,7 +94,7 @@ export const PrepTimerModal: React.FC<PrepTimerModalProps> = ({
               setTimeLeftSeconds(initialMinutes * 60);
               setIsRunning(false);
             }}
-            className="p-2.5 text-slate-400 hover:text-white bg-slate-800 rounded-lg transition-colors"
+            className="p-2.5 text-zinc-400 hover:text-white bg-zinc-800 rounded-lg transition-colors"
             title="Reset Prep Timer"
           >
             <RotateCcw className="w-4 h-4" />
@@ -102,7 +102,7 @@ export const PrepTimerModal: React.FC<PrepTimerModalProps> = ({
 
           <button
             onClick={() => gavel.knock(1)}
-            className="px-4 py-2.5 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg flex items-center gap-1.5 transition-colors"
+            className="px-4 py-2.5 text-xs font-semibold text-zinc-200 bg-zinc-800 hover:bg-slate-700 rounded-lg flex items-center gap-1.5 transition-colors"
           >
             <Volume2 className="w-4 h-4 text-amber-400" />
             Sound Gavel

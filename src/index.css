@@ -1,13 +1,58 @@
 @import "tailwindcss";
 
+:root {
+  --brand-orange: #f97316;
+  --brand-orange-bright: #fb923c;
+  --brand-orange-deep: #c2410c;
+  --brand-silver: #e2e8f0;
+  --brand-silver-muted: #94a3b8;
+  --surface-obsidian: #090a0d;
+  --surface-gunmetal: #111318;
+}
+
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--surface-obsidian);
+    color: #f1f5f9;
   }
-  
+
   code, kbd, samp, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Brushed silver metallic wordmark & accents */
+.text-silver-chrome {
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 45%, #f8fafc 70%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle diamond star glint */
+@keyframes diamondGlint {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.diamond-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: diamondGlint 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diamond-glint {
+    animation: none;
+    opacity: 1;
   }
 }
 
@@ -20,9 +65,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
+  background: linear-gradient(180deg, rgba(203, 213, 225, 0.35), rgba(249, 115, 22, 0.45));
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0.55), rgba(249, 115, 22, 0.7));
 }

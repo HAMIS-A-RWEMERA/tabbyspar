@@ -126,14 +126,14 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
   const [isProjectorMode, setIsProjectorMode] = useState<boolean>(false);
 
   return (
-    <div className={`space-y-6 ${isProjectorMode ? 'fixed inset-0 z-50 bg-slate-950 p-8 overflow-y-auto' : ''}`}>
+    <div className={`space-y-6 ${isProjectorMode ? 'fixed inset-0 z-50 bg-[#090a0d] p-8 overflow-y-auto' : ''}`}>
       {/* Sub-Tabs & Actions Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-950 rounded-lg border border-slate-800">
+      <div className="bg-[#111318] border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-1.5 p-1 bg-[#090a0d] rounded-lg border border-zinc-800">
           <button
             onClick={() => setActiveTab('teams')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-              activeTab === 'teams' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+              activeTab === 'teams' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-white'
             }`}
           >
             Team Standings
@@ -141,7 +141,7 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
           <button
             onClick={() => setActiveTab('speakers')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-              activeTab === 'speakers' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+              activeTab === 'speakers' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-white'
             }`}
           >
             Speaker Tab
@@ -149,7 +149,7 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
           <button
             onClick={() => setActiveTab('motions')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-              activeTab === 'motions' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+              activeTab === 'motions' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-white'
             }`}
           >
             Motion Statistics
@@ -162,7 +162,7 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition-colors ${
               isProjectorMode
                 ? 'bg-amber-950 border-amber-500 text-amber-300'
-                : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+                : 'bg-zinc-800 border-zinc-600/80 text-zinc-200 hover:bg-slate-700'
             }`}
             title="Full-screen high-contrast display for auditorium projectors"
           >
@@ -174,8 +174,8 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
               onClick={() => setFilterNoviceOnly(!filterNoviceOnly)}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border flex items-center gap-1.5 transition-colors ${
                 filterNoviceOnly
-                  ? 'bg-indigo-950 border-indigo-500 text-indigo-300'
-                  : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-orange-950 border-orange-500 text-orange-300'
+                  : 'bg-zinc-800 border-zinc-600/80 text-zinc-200 hover:bg-slate-700'
               }`}
             >
               <Filter className="w-3.5 h-3.5" />
@@ -185,7 +185,7 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
 
           <button
             onClick={exportCSV}
-            className="px-3 py-1.5 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+            className="px-3 py-1.5 text-xs font-medium text-zinc-100 bg-zinc-800 hover:bg-slate-700 border border-zinc-600/80 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
           >
             <Download className="w-3.5 h-3.5" />
             Export Tab (CSV)
@@ -195,20 +195,20 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
 
       {/* TEAM STANDINGS VIEW */}
       {activeTab === 'teams' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
-          <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="bg-[#111318] border border-zinc-800 rounded-xl overflow-hidden shadow-sm">
+          <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Award className="w-4 h-4 text-indigo-400" />
+              <Award className="w-4 h-4 text-orange-400" />
               Championship Team Tab
             </h3>
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs text-zinc-400 font-mono">
               Top 4 Teams Qualify for Elimination Break
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800 font-mono uppercase tracking-wider text-[11px]">
+              <thead className="bg-[#090a0d]/60 text-zinc-400 border-b border-zinc-800 font-mono uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3 px-4 w-12 text-center">#</th>
                   <th className="py-3 px-4">Team</th>
@@ -219,7 +219,7 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
                   <th className="py-3 px-4 text-center">Break Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80 font-mono">
+              <tbody className="divide-y divide-zinc-800/80 font-mono">
                 {sortedTeams.map((team, idx) => {
                   const isBreakZone = idx < 4;
                   const completedRounds = tournament.rounds.filter(r => r.isCompleted).length || 1;
@@ -228,26 +228,26 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
                   return (
                     <tr
                       key={team.id}
-                      className={`hover:bg-slate-800/40 transition-colors ${
-                        isBreakZone ? 'bg-indigo-950/10' : ''
+                      className={`hover:bg-zinc-800/40 transition-colors ${
+                        isBreakZone ? 'bg-orange-950/10' : ''
                       }`}
                     >
-                      <td className="py-3 px-4 text-center font-bold text-slate-300">
+                      <td className="py-3 px-4 text-center font-bold text-zinc-200">
                         {idx + 1}
                       </td>
                       <td className="py-3 px-4 font-sans font-bold text-white">
                         {team.name}
                       </td>
-                      <td className="py-3 px-4 font-sans text-slate-400">
+                      <td className="py-3 px-4 font-sans text-zinc-400">
                         {team.institution}
                       </td>
                       <td className="py-3 px-4 text-right font-bold text-emerald-400 tabular-nums">
                         {team.points}
                       </td>
-                      <td className="py-3 px-4 text-right text-slate-200 tabular-nums font-semibold">
+                      <td className="py-3 px-4 text-right text-zinc-100 tabular-nums font-semibold">
                         {team.totalSpeakerScore.toFixed(1)}
                       </td>
-                      <td className="py-3 px-4 text-right text-slate-400 tabular-nums">
+                      <td className="py-3 px-4 text-right text-zinc-400 tabular-nums">
                         {avgScore}
                       </td>
                       <td className="py-3 px-4 text-center">
@@ -256,7 +256,7 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
                             Break (Rank {idx + 1})
                           </span>
                         ) : (
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[10px] text-zinc-500">
                             Eliminated
                           </span>
                         )}
@@ -272,20 +272,20 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
 
       {/* SPEAKER TAB VIEW */}
       {activeTab === 'speakers' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
-          <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="bg-[#111318] border border-zinc-800 rounded-xl overflow-hidden shadow-sm">
+          <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Users className="w-4 h-4 text-indigo-400" />
+              <Users className="w-4 h-4 text-orange-400" />
               Individual Speaker Standings (World Schools 60-80 Scale)
             </h3>
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs text-zinc-400 font-mono">
               {speakerStatsList.length} Debaters Ranked
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800 font-mono uppercase tracking-wider text-[11px]">
+              <thead className="bg-[#090a0d]/60 text-zinc-400 border-b border-zinc-800 font-mono uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3 px-4 w-12 text-center">#</th>
                   <th className="py-3 px-4">Debater</th>
@@ -297,35 +297,35 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
                   <th className="py-3 px-4 text-right">Total Score</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80 font-mono">
+              <tbody className="divide-y divide-zinc-800/80 font-mono">
                 {speakerStatsList.map((spkr, idx) => (
-                  <tr key={spkr.id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3 px-4 text-center font-bold text-slate-300">
+                  <tr key={spkr.id} className="hover:bg-zinc-800/40 transition-colors">
+                    <td className="py-3 px-4 text-center font-bold text-zinc-200">
                       {idx + 1}
                     </td>
                     <td className="py-3 px-4 font-sans font-bold text-white">
                       {spkr.name}
                     </td>
-                    <td className="py-3 px-4 font-sans text-slate-300">
+                    <td className="py-3 px-4 font-sans text-zinc-200">
                       {spkr.teamName}
                     </td>
-                    <td className="py-3 px-4 font-sans text-slate-400">
+                    <td className="py-3 px-4 font-sans text-zinc-400">
                       {spkr.institution}
                     </td>
                     <td className="py-3 px-4 text-center font-sans">
                       {spkr.isNovice ? (
                         <span className="text-[10px] text-amber-400 font-medium">Novice</span>
                       ) : (
-                        <span className="text-[10px] text-slate-400">Open</span>
+                        <span className="text-[10px] text-zinc-400">Open</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right tabular-nums text-slate-300">
+                    <td className="py-3 px-4 text-right tabular-nums text-zinc-200">
                       {spkr.scores.length}
                     </td>
-                    <td className="py-3 px-4 text-right font-bold text-indigo-400 tabular-nums">
+                    <td className="py-3 px-4 text-right font-bold text-orange-400 tabular-nums">
                       {spkr.averageScore > 0 ? spkr.averageScore.toFixed(2) : '-'}
                     </td>
-                    <td className="py-3 px-4 text-right text-slate-200 tabular-nums">
+                    <td className="py-3 px-4 text-right text-zinc-100 tabular-nums">
                       {spkr.totalScore > 0 ? spkr.totalScore.toFixed(1) : '-'}
                     </td>
                   </tr>
@@ -338,24 +338,24 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
 
       {/* MOTION STATISTICS VIEW */}
       {activeTab === 'motions' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-5">
-          <div className="border-b border-slate-800 pb-3">
+        <div className="bg-[#111318] border border-zinc-800 rounded-xl p-5 space-y-5">
+          <div className="border-b border-zinc-800 pb-3">
             <h3 className="text-sm font-bold text-white">
               Motion Balance & Side Bias Analysis
             </h3>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-zinc-400 mt-1">
               Tracks Proposition vs Opposition win rates across all completed rooms to identify motion balance.
             </p>
           </div>
 
           <div className="space-y-4">
             {motionStats.map(m => (
-              <div key={m.id} className="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
+              <div key={m.id} className="bg-[#090a0d]/60 border border-zinc-800 rounded-lg p-4">
                 <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-mono text-indigo-400 font-semibold">
+                  <span className="font-mono text-orange-400 font-semibold">
                     Round {m.roundNumber} · {m.category}
                   </span>
-                  <span className="text-slate-400 font-mono">
+                  <span className="text-zinc-400 font-mono">
                     {m.totalDebates} Debates Logged
                   </span>
                 </div>
@@ -371,7 +371,7 @@ export const StandingsTab: React.FC<StandingsTabProps> = ({ tournament }) => {
                       Opp Wins: {m.oppWins} ({m.oppPct}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden flex">
+                  <div className="h-2 w-full bg-zinc-800 rounded-full overflow-hidden flex">
                     <div
                       className="bg-emerald-500 h-full transition-all"
                       style={{ width: `${m.govPct}%` }}

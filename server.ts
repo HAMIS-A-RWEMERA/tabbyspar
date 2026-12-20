@@ -471,8 +471,8 @@ async function startServer() {
   }
 
   if (process.env.VERCEL !== '1') {
-    app.listen(PORT, () => {
-      console.log(`Debate Server running on http://localhost:${PORT}`);
+    app.listen(Number(PORT), '0.0.0.0', () => {
+      console.log(`Debate Server running on http://0.0.0.0:${PORT}`);
     });
   }
 }

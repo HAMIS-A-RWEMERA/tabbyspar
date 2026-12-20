@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { gavel } from '../../services/audioGavel';
 import { sampleMotionsBank } from '../../data/sampleTournaments';
+import { ShinyDiamondIcon } from '../brand/DiamondMark';
 
 interface SpeechEntry {
   speaker: string;
@@ -772,17 +773,17 @@ export const SparZone: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Spar Header, Voice Engine Settings & Mode Selector */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="bg-[#111318] border border-zinc-800 rounded-xl p-5 space-y-4 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+              <ShinyDiamondIcon size={22} />
+              <h2 className="text-xl font-bold text-silver-chrome tracking-tight flex items-center gap-2">
                 AI Debate Spar Zone
               </h2>
             </div>
-            <p className="text-xs text-slate-400 mt-1">
-              Impromptu sparring with <strong>audible spoken voice</strong>, official gavel knocks, two-way POI interruptions, and Oral Adjudication (RFD).
+            <p className="text-xs text-zinc-400 mt-1">
+              Impromptu sparring with <strong className="text-zinc-200">audible spoken voice</strong>, official gavel knocks, two-way POI interruptions, and Oral Adjudication (RFD).
             </p>
           </div>
 
@@ -796,12 +797,12 @@ export const SparZone: React.FC = () => {
               }}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition-colors ${
                 byokKey
-                  ? 'bg-indigo-950/70 border-indigo-500/50 text-indigo-300'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-orange-950/70 border-orange-500/50 text-orange-300'
+                  : 'bg-[#090a0d] border-zinc-800 text-zinc-400 hover:text-white'
               }`}
               title="Configure your own personal Gemini API key to avoid shared quota limits"
             >
-              <Key className="w-3.5 h-3.5 text-indigo-400" />
+              <Key className="w-3.5 h-3.5 text-orange-400" />
               {byokKey ? 'BYOK: Personal Key Active' : 'API Key: Server Pool'}
             </button>
 
@@ -815,7 +816,7 @@ export const SparZone: React.FC = () => {
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition-colors ${
                 autoSpeakAloud
                   ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300'
-                  : 'bg-slate-950 border-slate-800 text-slate-400'
+                  : 'bg-[#090a0d] border-zinc-800 text-zinc-400'
               }`}
             >
               {autoSpeakAloud ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -826,7 +827,7 @@ export const SparZone: React.FC = () => {
             <select
               value={aiVoicePersona}
               onChange={e => setAiVoicePersona(e.target.value as any)}
-              className="px-2.5 py-1.5 text-xs font-mono bg-slate-950 border border-slate-700 text-slate-200 rounded-lg focus:outline-none"
+              className="px-2.5 py-1.5 text-xs font-mono bg-[#090a0d] border border-zinc-600/80 text-zinc-100 rounded-lg focus:outline-none"
             >
               <option value="Fenrir">Voice: Fenrir (Oxford RP Debater)</option>
               <option value="Kore">Voice: Kore (Collegiate Orator)</option>
@@ -839,7 +840,7 @@ export const SparZone: React.FC = () => {
             <select
               value={speakingRate}
               onChange={e => setSpeakingRate(parseFloat(e.target.value))}
-              className="px-2 py-1.5 text-xs font-mono bg-slate-950 border border-slate-700 text-slate-200 rounded-lg focus:outline-none"
+              className="px-2 py-1.5 text-xs font-mono bg-[#090a0d] border border-zinc-600/80 text-zinc-100 rounded-lg focus:outline-none"
             >
               <option value={1.0}>1.0x Normal Pace</option>
               <option value={1.15}>1.15x Debate Cadence</option>
@@ -850,15 +851,15 @@ export const SparZone: React.FC = () => {
 
         {/* Match Mode Tabs */}
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Spar Mode:</span>
+          <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Spar Mode:</span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => { setSparMode('SOLO_AI'); }}
               disabled={isDebateActive}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition-colors ${
                 sparMode === 'SOLO_AI'
-                  ? 'bg-indigo-600 border-indigo-500 text-white'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-orange-600 border-orange-500 text-white'
+                  : 'bg-[#090a0d] border-zinc-800 text-zinc-400 hover:text-white'
               }`}
             >
               <Bot className="w-3.5 h-3.5" />
@@ -870,8 +871,8 @@ export const SparZone: React.FC = () => {
               disabled={isDebateActive}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition-colors ${
                 sparMode === 'HEAD_TO_HEAD'
-                  ? 'bg-indigo-600 border-indigo-500 text-white'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-orange-600 border-orange-500 text-white'
+                  : 'bg-[#090a0d] border-zinc-800 text-zinc-400 hover:text-white'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
@@ -883,8 +884,8 @@ export const SparZone: React.FC = () => {
               disabled={isDebateActive}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition-colors ${
                 sparMode === 'EXHIBITION'
-                  ? 'bg-indigo-600 border-indigo-500 text-white'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-orange-600 border-orange-500 text-white'
+                  : 'bg-[#090a0d] border-zinc-800 text-zinc-400 hover:text-white'
               }`}
             >
               <Zap className="w-3.5 h-3.5" />
@@ -895,21 +896,21 @@ export const SparZone: React.FC = () => {
 
         {/* Live Audio Speaker Podium Bar */}
         {isCurrentlySpeaking && (
-          <div className="bg-indigo-950/70 border border-indigo-500/50 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-in fade-in">
+          <div className="bg-orange-950/70 border border-orange-500/50 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-in fade-in">
             <div className="flex items-center gap-3">
               <div className="flex items-end gap-1 h-6 shrink-0">
-                <span className="w-1 bg-indigo-400 rounded-full animate-bounce [animation-delay:0ms] h-3" />
-                <span className="w-1 bg-indigo-400 rounded-full animate-bounce [animation-delay:150ms] h-6" />
-                <span className="w-1 bg-indigo-400 rounded-full animate-bounce [animation-delay:300ms] h-4" />
-                <span className="w-1 bg-indigo-400 rounded-full animate-bounce [animation-delay:75ms] h-5" />
-                <span className="w-1 bg-indigo-400 rounded-full animate-bounce [animation-delay:225ms] h-2" />
+                <span className="w-1 bg-orange-400 rounded-full animate-bounce [animation-delay:0ms] h-3" />
+                <span className="w-1 bg-orange-400 rounded-full animate-bounce [animation-delay:150ms] h-6" />
+                <span className="w-1 bg-orange-400 rounded-full animate-bounce [animation-delay:300ms] h-4" />
+                <span className="w-1 bg-orange-400 rounded-full animate-bounce [animation-delay:75ms] h-5" />
+                <span className="w-1 bg-orange-400 rounded-full animate-bounce [animation-delay:225ms] h-2" />
               </div>
 
               <div>
                 <span className="text-xs font-bold text-white block">
                   {activeSpeakingTitle || 'Debater is Speaking on the Floor'}
                 </span>
-                <p className="text-[11px] text-indigo-200 italic line-clamp-1 max-w-xl">
+                <p className="text-[11px] text-orange-200 italic line-clamp-1 max-w-xl">
                   "{currentSpeechSentence}"
                 </p>
               </div>
@@ -927,7 +928,7 @@ export const SparZone: React.FC = () => {
 
               <button
                 onClick={stopAllSpeech}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg flex items-center gap-1.5 transition-colors"
+                className="px-3 py-1.5 text-xs font-semibold text-zinc-200 bg-[#111318] hover:bg-zinc-800 border border-zinc-600/80 rounded-lg flex items-center gap-1.5 transition-colors"
               >
                 <VolumeX className="w-3.5 h-3.5" />
                 Mute Voice
@@ -945,7 +946,7 @@ export const SparZone: React.FC = () => {
             </div>
             <button
               onClick={() => setTimeNotice(null)}
-              className="text-[11px] text-slate-400 hover:text-white underline ml-3"
+              className="text-[11px] text-zinc-400 hover:text-white underline ml-3"
             >
               Dismiss
             </button>
@@ -967,7 +968,7 @@ export const SparZone: React.FC = () => {
 
             {!acceptedAiPoiActive ? (
               <div className="flex items-center justify-between pt-1">
-                <p className="text-xs text-slate-200">
+                <p className="text-xs text-zinc-100">
                   The opposing debater has risen to offer a POI. Will you accept or wave them down?
                 </p>
                 <div className="flex items-center gap-2 shrink-0">
@@ -979,25 +980,25 @@ export const SparZone: React.FC = () => {
                   </button>
                   <button
                     onClick={handleDeclineAiPoi}
-                    className="px-3 py-1.5 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
+                    className="px-3 py-1.5 text-xs font-semibold text-zinc-200 bg-zinc-800 hover:bg-slate-700 rounded-lg transition-colors"
                   >
                     Wave Down (Decline)
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="bg-slate-950/80 border border-amber-500/50 rounded-lg p-3 space-y-2">
+              <div className="bg-[#090a0d]/80 border border-amber-500/50 rounded-lg p-3 space-y-2">
                 <span className="text-[11px] font-bold text-amber-300 font-mono block">
                   Spoken POI from {incomingAiPoi.role}:
                 </span>
                 <p className="text-xs text-white italic">"{incomingAiPoi.text}"</p>
-                <div className="flex items-center justify-between pt-2 border-t border-slate-800">
-                  <span className="text-[11px] text-slate-400">
+                <div className="flex items-center justify-between pt-2 border-t border-zinc-800">
+                  <span className="text-[11px] text-zinc-400">
                     Respond to the POI verbally or in your draft, then resume.
                   </span>
                   <button
                     onClick={handleResumeAfterAnsweringAiPoi}
-                    className="px-3 py-1 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded transition-colors"
+                    className="px-3 py-1 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded transition-colors"
                   >
                     Answered · Resume Speech
                   </button>
@@ -1011,14 +1012,14 @@ export const SparZone: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <label className="font-semibold text-slate-300">Debate Motion (Resolution)</label>
+              <label className="font-semibold text-zinc-200">Debate Motion (Resolution)</label>
               <button
                 onClick={() => {
                   const randomM = sampleMotionsBank[Math.floor(Math.random() * sampleMotionsBank.length)];
                   setMotion(randomM.motionText);
                 }}
                 disabled={isDebateActive}
-                className="text-indigo-400 hover:text-indigo-300 font-mono flex items-center gap-1 disabled:opacity-50"
+                className="text-orange-400 hover:text-orange-300 font-mono flex items-center gap-1 disabled:opacity-50"
               >
                 <Sparkles className="w-3 h-3" />
                 Pick Random Motion
@@ -1029,17 +1030,17 @@ export const SparZone: React.FC = () => {
               value={motion}
               onChange={e => setMotion(e.target.value)}
               disabled={isDebateActive}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white disabled:opacity-60 font-sans"
+              className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white disabled:opacity-60 font-sans"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-300 block">Speech Length Format</label>
+            <label className="text-xs font-semibold text-zinc-200 block">Speech Length Format</label>
             <select
               value={format}
               onChange={e => handleFormatChange(e.target.value as any)}
               disabled={isDebateActive}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white disabled:opacity-60 font-mono"
+              className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg px-3 py-2 text-xs text-white disabled:opacity-60 font-mono"
             >
               <option value="WSDC_8MIN">WSDC Championship (8 min speeches)</option>
               <option value="BP_SPAR">BP Format (7 min speeches)</option>
@@ -1051,7 +1052,7 @@ export const SparZone: React.FC = () => {
 
         {/* Head-to-Head debater names or Solo Side selection */}
         {sparMode === 'HEAD_TO_HEAD' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3 bg-[#090a0d]/60 rounded-xl border border-zinc-800">
             <div>
               <label className="text-[11px] font-bold text-emerald-400 block mb-1">
                 Debater 1 Name (Proposition - Government)
@@ -1061,7 +1062,7 @@ export const SparZone: React.FC = () => {
                 value={h2hDebater1}
                 onChange={e => setH2hDebater1(e.target.value)}
                 disabled={isDebateActive}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white"
+                className="w-full bg-[#111318] border border-zinc-600/80 rounded-lg px-3 py-1.5 text-xs text-white"
               />
             </div>
             <div>
@@ -1073,13 +1074,13 @@ export const SparZone: React.FC = () => {
                 value={h2hDebater2}
                 onChange={e => setH2hDebater2(e.target.value)}
                 disabled={isDebateActive}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white"
+                className="w-full bg-[#111318] border border-zinc-600/80 rounded-lg px-3 py-1.5 text-xs text-white"
               />
             </div>
           </div>
         ) : sparMode === 'SOLO_AI' ? (
           <div className="flex items-center gap-4">
-            <span className="text-xs font-semibold text-slate-300">Your Side:</span>
+            <span className="text-xs font-semibold text-zinc-200">Your Side:</span>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setUserSide('Proposition')}
@@ -1087,7 +1088,7 @@ export const SparZone: React.FC = () => {
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors ${
                   userSide === 'Proposition'
                     ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    : 'bg-[#090a0d] border-zinc-800 text-zinc-400 hover:text-white'
                 }`}
               >
                 Proposition (Gov)
@@ -1098,7 +1099,7 @@ export const SparZone: React.FC = () => {
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors ${
                   userSide === 'Opposition'
                     ? 'bg-rose-950 border-rose-500 text-rose-300'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    : 'bg-[#090a0d] border-zinc-800 text-zinc-400 hover:text-white'
                 }`}
               >
                 Opposition (Opp)
@@ -1111,13 +1112,13 @@ export const SparZone: React.FC = () => {
         {!isDebateActive ? (
           <button
             onClick={handleStartDebate}
-            className="w-full py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2"
+            className="w-full py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-orange-600 hover:bg-orange-500 rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2"
           >
             <Play className="w-4 h-4 fill-white" />
             Enter Arena & Commence {sparMode === 'HEAD_TO_HEAD' ? 'Head-to-Head Spar' : sparMode === 'EXHIBITION' ? 'Exhibition Showcase' : 'Verbal Spar'}
           </button>
         ) : (
-          <div className="flex items-center justify-between pt-2 border-t border-slate-800">
+          <div className="flex items-center justify-between pt-2 border-t border-zinc-800">
             <span className="text-xs text-emerald-400 font-mono font-semibold flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
               Round in Progress · Speeches Delivered: {speeches.length}
@@ -1133,7 +1134,7 @@ export const SparZone: React.FC = () => {
                   resetTimerMarkers();
                 }
               }}
-              className="text-xs text-slate-400 hover:text-rose-400 font-mono transition-colors"
+              className="text-xs text-zinc-400 hover:text-rose-400 font-mono transition-colors"
             >
               Reset Round
             </button>
@@ -1147,16 +1148,16 @@ export const SparZone: React.FC = () => {
           {/* Left Column: Debate Transcript & Speech Replay */}
           <div className="lg:col-span-2 space-y-4">
             {/* Speeches Feed */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 max-h-[600px] overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="bg-[#111318] border border-zinc-800 rounded-xl p-5 space-y-4 max-h-[600px] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <h3 className="text-sm font-bold text-white">Chamber Speeches Transcript</h3>
-                <span className="text-xs text-slate-400 font-mono">
+                <span className="text-xs text-zinc-400 font-mono">
                   {speeches.length} Speeches Delivered
                 </span>
               </div>
 
               {speeches.length === 0 && !isGeneratingAiSpeech && (
-                <div className="text-center py-10 text-slate-500 text-xs">
+                <div className="text-center py-10 text-zinc-500 text-xs">
                   Awaiting opening speech from {currentActiveDebaterName}. Click microphone or type to begin.
                 </div>
               )}
@@ -1179,45 +1180,45 @@ export const SparZone: React.FC = () => {
                       >
                         {sp.speaker}
                       </span>
-                      <span className="text-[11px] text-slate-400 font-mono">
+                      <span className="text-[11px] text-zinc-400 font-mono">
                         ({sp.role})
                       </span>
                     </div>
 
                     <button
                       onClick={() => speakTextAloud(sp.content, `${sp.role} - ${sp.speaker}`, sp.audioBase64)}
-                      className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 font-mono transition-colors"
+                      className="text-xs text-orange-400 hover:text-orange-300 flex items-center gap-1 font-mono transition-colors"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
                       Listen Aloud
                     </button>
                   </div>
 
-                  <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-line font-sans">
+                  <p className="text-xs text-zinc-100 leading-relaxed whitespace-pre-line font-sans">
                     {sp.content}
                   </p>
                 </div>
               ))}
 
               {isGeneratingAiSpeech && (
-                <div className="p-4 rounded-xl bg-slate-950/80 border border-indigo-500/40 text-center space-y-2 animate-pulse">
-                  <span className="text-xs font-semibold text-indigo-400">
+                <div className="p-4 rounded-xl bg-[#090a0d]/80 border border-orange-500/40 text-center space-y-2 animate-pulse">
+                  <span className="text-xs font-semibold text-orange-400">
                     AI Opponent is formulating full-length competitive arguments ({getFormatMinutes()} min case)...
                   </span>
-                  <div className="h-1.5 w-32 bg-indigo-600 rounded-full mx-auto" />
+                  <div className="h-1.5 w-32 bg-orange-600 rounded-full mx-auto" />
                 </div>
               )}
             </div>
 
             {/* User / Human Speech Input & Mic Controls */}
             {sparMode !== 'EXHIBITION' && (
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+              <div className="bg-[#111318] border border-zinc-800 rounded-xl p-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-white uppercase tracking-wider">
                       Floor: {currentActiveDebaterName} ({sparMode === 'HEAD_TO_HEAD' ? (isH2hPropTurn ? 'Proposition' : 'Opposition') : userSide})
                     </span>
-                    <span className="text-[11px] text-slate-400 font-mono">
+                    <span className="text-[11px] text-zinc-400 font-mono">
                       {wordCount} words · ~{estimatedMin} min pace
                     </span>
                   </div>
@@ -1242,7 +1243,7 @@ export const SparZone: React.FC = () => {
                       className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors disabled:opacity-40 ${
                         isRecordingMic
                           ? 'bg-rose-600 text-white animate-pulse'
-                          : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                          : 'bg-zinc-800 text-zinc-100 hover:bg-slate-700'
                       }`}
                     >
                       {isRecordingMic ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
@@ -1257,7 +1258,7 @@ export const SparZone: React.FC = () => {
                   onChange={e => setUserDraftText(e.target.value)}
                   disabled={isOvertimeCutoff}
                   placeholder={`Speak into your microphone or type your ${getFormatMinutes()}-minute speech: roadmap, refutations, substantive mechanisms, and delta weighing...`}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-sans leading-relaxed disabled:opacity-60"
+                  className="w-full bg-[#090a0d] border border-zinc-800 rounded-lg p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 font-sans leading-relaxed disabled:opacity-60"
                 />
 
                 {isOvertimeCutoff && (
@@ -1269,7 +1270,7 @@ export const SparZone: React.FC = () => {
                 <div className="flex items-center justify-between pt-1">
                   <button
                     onClick={() => gavel.knock(1)}
-                    className="px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 bg-slate-800 rounded-lg flex items-center gap-1.5 transition-colors"
+                    className="px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100 bg-zinc-800 rounded-lg flex items-center gap-1.5 transition-colors"
                   >
                     <Gavel className="w-3.5 h-3.5 text-amber-400" />
                     Sound Gavel
@@ -1278,7 +1279,7 @@ export const SparZone: React.FC = () => {
                   <button
                     onClick={handleUserSubmitSpeech}
                     disabled={!userDraftText.trim() || isGeneratingAiSpeech}
-                    className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 rounded-lg flex items-center gap-2 transition-colors shadow-sm"
+                    className="px-4 py-2 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 disabled:opacity-50 rounded-lg flex items-center gap-2 transition-colors shadow-sm"
                   >
                     <Send className="w-3.5 h-3.5" />
                     Deliver Speech & Yield Floor
@@ -1291,8 +1292,8 @@ export const SparZone: React.FC = () => {
           {/* Right Column: Official Speech Timer, Gavel Strikes, & Oral Adjudication */}
           <div className="space-y-4">
             {/* Gavel & Official Debate Timer */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center space-y-4 shadow-sm">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">
+            <div className="bg-[#111318] border border-zinc-800 rounded-xl p-5 text-center space-y-4 shadow-sm">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block">
                 Official Floor Timer ({getFormatMinutes()} Min)
               </span>
 
@@ -1307,9 +1308,9 @@ export const SparZone: React.FC = () => {
               {/* Status Indicator */}
               <div className="text-xs font-mono">
                 {timeLeft > getSpeechDuration() - 60 ? (
-                  <span className="text-slate-400">🔒 Protected Time (No POIs)</span>
+                  <span className="text-zinc-400">🔒 Protected Time (No POIs)</span>
                 ) : timeLeft <= 60 && timeLeft > 0 ? (
-                  <span className="text-slate-400">🔒 Protected Time (Closing)</span>
+                  <span className="text-zinc-400">🔒 Protected Time (Closing)</span>
                 ) : timeLeft <= 0 ? (
                   <span className="text-rose-400 font-bold">⚠️ OVERTIME GRACE</span>
                 ) : (
@@ -1337,7 +1338,7 @@ export const SparZone: React.FC = () => {
                     setTimerRunning(false);
                     resetTimerMarkers();
                   }}
-                  className="p-2 text-slate-400 hover:text-white bg-slate-800 rounded-lg transition-colors"
+                  className="p-2 text-zinc-400 hover:text-white bg-zinc-800 rounded-lg transition-colors"
                   title="Reset Speech Timer"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -1345,7 +1346,7 @@ export const SparZone: React.FC = () => {
 
                 <button
                   onClick={() => gavel.knock(1)}
-                  className="px-3 py-2 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-2 text-xs font-semibold text-zinc-200 bg-zinc-800 hover:bg-slate-700 rounded-lg flex items-center gap-1.5 transition-colors"
                   title="Strike Gavel (1 Knock)"
                 >
                   <Gavel className="w-4 h-4 text-amber-400" />
@@ -1354,7 +1355,7 @@ export const SparZone: React.FC = () => {
               </div>
 
               {/* Gavel rules cheat-sheet */}
-              <div className="text-[11px] text-slate-500 font-mono text-left pt-2 border-t border-slate-800/80 space-y-1">
+              <div className="text-[11px] text-zinc-500 font-mono text-left pt-2 border-t border-zinc-800/80 space-y-1">
                 <div>• 1 knock at 1:00 (POIs open)</div>
                 <div>• 1 knock at 1:00 left (POIs close)</div>
                 <div>• 2 knocks at time expiration (0:00)</div>
@@ -1363,17 +1364,17 @@ export const SparZone: React.FC = () => {
             </div>
 
             {/* Adjudication Trigger Card */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3 shadow-sm">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+            <div className="bg-[#111318] border border-zinc-800 rounded-xl p-5 space-y-3 shadow-sm">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
                 Oral Adjudication & RFD
               </h4>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-400">
                 When speeches are concluded, submit the round to the AI Chief Adjudicator for a verbal RFD, clash analysis, and speaker marks.
               </p>
               <button
                 onClick={handleRequestAdjudication}
                 disabled={speeches.length === 0 || isJudging}
-                className="w-full py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm"
+                className="w-full py-2.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 disabled:opacity-50 rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm"
               >
                 {isJudging ? (
                   <>
@@ -1394,9 +1395,9 @@ export const SparZone: React.FC = () => {
 
       {/* INTERACTIVE HUMAN POI INTERRUPTION MODAL */}
       {isPoiModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-amber-500/50 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-[#090a0d]/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#111318] border border-amber-500/50 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
               <div className="flex items-center gap-2">
                 <HelpCircle className="w-5 h-5 text-amber-400" />
                 <h3 className="text-base font-bold text-white">
@@ -1405,13 +1406,13 @@ export const SparZone: React.FC = () => {
               </div>
               <button
                 onClick={handleResumeAfterPoi}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-xs text-zinc-400 hover:text-white"
               >
                 Cancel / Decline
               </button>
             </div>
 
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-zinc-200">
               You stood up to interrupt the AI speaker. Deliver your sharpest factual or logical challenge:
             </p>
 
@@ -1421,14 +1422,14 @@ export const SparZone: React.FC = () => {
                 value={poiQuestionText}
                 onChange={e => setPoiQuestionText(e.target.value)}
                 placeholder="e.g. If the government passes this policy, how do you prevent immediate capital flight into offshore havens?"
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 font-sans"
+                className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 font-sans"
               />
 
               <div className="flex items-center justify-between pt-2">
                 <button
                   type="button"
                   onClick={handleResumeAfterPoi}
-                  className="px-3 py-1.5 text-xs text-slate-400 hover:text-white"
+                  className="px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
                 >
                   Sit Down
                 </button>
@@ -1448,12 +1449,12 @@ export const SparZone: React.FC = () => {
                 <span className="text-[10px] font-mono uppercase text-amber-300 font-bold block">
                   AI Speaker's Verbal Response:
                 </span>
-                <p className="text-xs text-slate-200 italic">
+                <p className="text-xs text-zinc-100 italic">
                   "{poiAnswerResult}"
                 </p>
                 <button
                   onClick={handleResumeAfterPoi}
-                  className="w-full mt-2 py-1.5 text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 rounded transition-colors"
+                  className="w-full mt-2 py-1.5 text-xs font-bold text-white bg-zinc-800 hover:bg-slate-700 rounded transition-colors"
                 >
                   Continue Main Speech
                 </button>
@@ -1465,38 +1466,38 @@ export const SparZone: React.FC = () => {
 
       {/* BYOK SETTINGS MODAL */}
       {showByokModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-indigo-500/50 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-[#090a0d]/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#111318] border border-orange-500/50 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
               <div className="flex items-center gap-2">
-                <Key className="w-5 h-5 text-indigo-400" />
+                <Key className="w-5 h-5 text-orange-400" />
                 <h3 className="text-base font-bold text-white">API Key Settings (BYOK)</h3>
               </div>
               <button
                 onClick={() => setShowByokModal(false)}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-xs text-zinc-400 hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-zinc-200 leading-relaxed">
               To prevent token exhaustion and rate limits when debating with teams, you can bring your own <strong>free personal Gemini API key</strong>.
             </p>
 
-            <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800 text-[11px] text-slate-400 space-y-1">
+            <div className="bg-[#090a0d]/60 p-3 rounded-lg border border-zinc-800 text-[11px] text-zinc-400 space-y-1">
               <div className="flex items-center gap-1.5 text-emerald-400 font-semibold">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>100% Client-Side Privacy</span>
               </div>
               <div>• Saved locally in your browser (never stored permanently on any server).</div>
               <div>• You only have to enter it once; it persists across reloads.</div>
-              <div>• Free tier keys can be generated in 30 seconds at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline inline-flex items-center gap-0.5">Google AI Studio <ExternalLink className="w-2.5 h-2.5" /></a>.</div>
+              <div>• Free tier keys can be generated in 30 seconds at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="text-orange-400 hover:underline inline-flex items-center gap-0.5">Google AI Studio <ExternalLink className="w-2.5 h-2.5" /></a>.</div>
             </div>
 
             <form onSubmit={handleSaveByok} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1">
+                <label className="text-xs font-semibold text-zinc-200 block mb-1">
                   Gemini API Key
                 </label>
                 <input
@@ -1504,7 +1505,7 @@ export const SparZone: React.FC = () => {
                   value={byokInput}
                   onChange={e => setByokInput(e.target.value)}
                   placeholder="AIzaSy..."
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white placeholder-slate-600 font-mono"
+                  className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-lg p-2.5 text-xs text-white placeholder-slate-600 font-mono"
                 />
               </div>
 
@@ -1532,13 +1533,13 @@ export const SparZone: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowByokModal(false)}
-                    className="px-3 py-1.5 text-xs text-slate-400 hover:text-white"
+                    className="px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm"
+                    className="px-4 py-2 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg shadow-sm"
                   >
                     Save & Activate
                   </button>
@@ -1551,10 +1552,10 @@ export const SparZone: React.FC = () => {
 
       {/* ADJUDICATION / RFD MODAL OR PANEL */}
       {adjudication && (
-        <div className="bg-slate-900 border border-indigo-500/40 rounded-xl p-6 space-y-6 shadow-xl">
-          <div className="border-b border-slate-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="bg-[#111318] border border-orange-500/40 rounded-xl p-6 space-y-6 shadow-xl">
+          <div className="border-b border-zinc-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-400 block">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-orange-400 block">
                 Official World Championship Adjudication
               </span>
               <h3 className="text-xl font-bold text-white mt-1">
@@ -1564,14 +1565,14 @@ export const SparZone: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 bg-indigo-950 border border-indigo-500/40 text-indigo-300 text-xs font-mono font-bold rounded-lg">
+              <span className="px-3 py-1 bg-orange-950 border border-orange-500/40 text-orange-300 text-xs font-mono font-bold rounded-lg">
                 Margin: {adjudication.decisionMargin}
               </span>
 
               {/* Listen RFD Aloud Button */}
               <button
                 onClick={handleReadRfdAloud}
-                className="px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+                className="px-3 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
               >
                 <Volume2 className="w-3.5 h-3.5" />
                 {isReadingRfdAloud ? 'Stop Oral RFD' : 'Listen to Oral RFD'}
@@ -1580,23 +1581,23 @@ export const SparZone: React.FC = () => {
           </div>
 
           {/* RFD Summary */}
-          <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
-            <h4 className="text-xs font-bold uppercase text-slate-400 font-mono mb-2">
+          <div className="bg-[#090a0d]/70 border border-zinc-800 rounded-xl p-4">
+            <h4 className="text-xs font-bold uppercase text-zinc-400 font-mono mb-2">
               Oral Adjudication Summary
             </h4>
-            <p className="text-xs text-slate-200 leading-relaxed font-sans whitespace-pre-line">
+            <p className="text-xs text-zinc-100 leading-relaxed font-sans whitespace-pre-line">
               {adjudication.rfdSummary}
             </p>
           </div>
 
           {/* Clash-by-Clash Analysis */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase text-slate-400 font-mono">
+            <h4 className="text-xs font-bold uppercase text-zinc-400 font-mono">
               Clash Breakdown & Comparative Delta
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {adjudication.clashes.map((c, idx) => (
-                <div key={idx} className="bg-slate-950/60 border border-slate-800 rounded-lg p-4 space-y-2">
+                <div key={idx} className="bg-[#090a0d]/60 border border-zinc-800 rounded-lg p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-white">{c.title}</span>
                     <span
@@ -1609,7 +1610,7 @@ export const SparZone: React.FC = () => {
                       Won by {c.winningSide}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-300">{c.resolution}</p>
+                  <p className="text-xs text-zinc-200">{c.resolution}</p>
                 </div>
               ))}
             </div>
@@ -1617,41 +1618,41 @@ export const SparZone: React.FC = () => {
 
           {/* Speaker Scores Breakdown */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase text-slate-400 font-mono">
+            <h4 className="text-xs font-bold uppercase text-zinc-400 font-mono">
               Speaker Marks & Feedback (WSDC Rubric)
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {adjudication.speakerScores.map((spkr, idx) => (
-                <div key={idx} className="bg-slate-950/60 border border-slate-800 rounded-lg p-4 space-y-2">
+                <div key={idx} className="bg-[#090a0d]/60 border border-zinc-800 rounded-lg p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-xs font-bold text-white block">{spkr.speaker}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[10px] text-zinc-400 font-mono">
                         {spkr.role} ({spkr.side})
                       </span>
                     </div>
-                    <span className="text-lg font-mono font-bold text-indigo-400 tabular-nums">
+                    <span className="text-lg font-mono font-bold text-orange-400 tabular-nums">
                       {spkr.totalScore}
-                      <span className="text-xs text-slate-500"> / 80</span>
+                      <span className="text-xs text-zinc-500"> / 80</span>
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-mono bg-slate-900/60 p-1.5 rounded">
+                  <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-mono bg-[#111318]/60 p-1.5 rounded">
                     <div>
-                      <span className="text-slate-400 block">Content</span>
+                      <span className="text-zinc-400 block">Content</span>
                       <span className="text-white font-bold">{spkr.contentScore}/40</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">Style</span>
+                      <span className="text-zinc-400 block">Style</span>
                       <span className="text-white font-bold">{spkr.styleScore}/40</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">Strategy</span>
+                      <span className="text-zinc-400 block">Strategy</span>
                       <span className="text-white font-bold">{spkr.strategyScore}/20</span>
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-300 italic pt-1">{spkr.feedback}</p>
+                  <p className="text-xs text-zinc-200 italic pt-1">{spkr.feedback}</p>
                 </div>
               ))}
             </div>
@@ -1659,11 +1660,11 @@ export const SparZone: React.FC = () => {
 
           {/* Top Coaching Tips */}
           {adjudication.coachingTips && (
-            <div className="p-4 bg-indigo-950/30 border border-indigo-500/30 rounded-lg space-y-2">
-              <span className="text-xs font-bold text-indigo-300 uppercase font-mono">
+            <div className="p-4 bg-orange-950/30 border border-orange-500/30 rounded-lg space-y-2">
+              <span className="text-xs font-bold text-orange-300 uppercase font-mono">
                 Chief Adjudicator's Coaching Takeaways
               </span>
-              <ul className="text-xs text-slate-300 space-y-1 list-disc list-inside">
+              <ul className="text-xs text-zinc-200 space-y-1 list-disc list-inside">
                 {adjudication.coachingTips.map((tip, idx) => (
                   <li key={idx}>{tip}</li>
                 ))}

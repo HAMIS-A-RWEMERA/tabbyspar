@@ -121,20 +121,20 @@ export const BallotModal: React.FC<BallotModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-3xl w-full p-6 shadow-2xl my-8">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+    <div className="fixed inset-0 z-50 bg-[#090a0d]/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-[#111318] border border-zinc-800 rounded-xl max-w-3xl w-full p-6 shadow-2xl my-8">
+        <div className="flex items-center justify-between border-b border-zinc-800 pb-4 mb-6">
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">
               Official Adjudicator Ballot
             </h2>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-zinc-400 mt-1">
               {pairing.roomName} · Round {pairing.roundNumber} ({tournament.format} Format)
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -146,8 +146,8 @@ export const BallotModal: React.FC<BallotModalProps> = ({
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Government Side */}
-                <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-4">
+                <div className="bg-[#090a0d]/60 border border-zinc-800 rounded-lg p-4">
+                  <div className="flex items-center justify-between border-b border-zinc-800 pb-2 mb-4">
                     <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
                       Proposition (Gov)
                     </span>
@@ -159,8 +159,8 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                   <div className="space-y-3">
                     {wsdcBallot.govSpeakerScores.map((sp, idx) => (
                       <div key={idx} className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-slate-400 font-medium w-16">{sp.role}</span>
-                        <span className="text-xs text-slate-300 truncate flex-1">{sp.speakerName}</span>
+                        <span className="text-xs text-zinc-400 font-medium w-16">{sp.role}</span>
+                        <span className="text-xs text-zinc-200 truncate flex-1">{sp.speakerName}</span>
                         <div className="flex items-center gap-1.5">
                           <input
                             type="number"
@@ -169,16 +169,16 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                             step="0.5"
                             value={sp.score}
                             onChange={(e) => handleWsdcScoreChange('Gov', idx, parseFloat(e.target.value) || 60)}
-                            className="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-sm text-right text-white font-mono tabular-nums focus:outline-none focus:border-indigo-500"
+                            className="w-16 px-2 py-1 bg-[#111318] border border-zinc-600/80 rounded text-sm text-right text-white font-mono tabular-nums focus:outline-none focus:border-orange-500"
                           />
-                          <span className="text-[10px] text-slate-500">/ 80</span>
+                          <span className="text-[10px] text-zinc-500">/ 80</span>
                         </div>
                       </div>
                     ))}
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                      <span className="text-xs text-slate-400 font-medium w-16">Reply</span>
-                      <span className="text-xs text-slate-400 italic flex-1">Gov Reply Speech</span>
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/80">
+                      <span className="text-xs text-zinc-400 font-medium w-16">Reply</span>
+                      <span className="text-xs text-zinc-400 italic flex-1">Gov Reply Speech</span>
                       <div className="flex items-center gap-1.5">
                         <input
                           type="number"
@@ -187,14 +187,14 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                           step="0.5"
                           value={wsdcBallot.govReplyScore}
                           onChange={(e) => handleReplyScoreChange('Gov', parseFloat(e.target.value) || 30)}
-                          className="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-sm text-right text-white font-mono tabular-nums focus:outline-none focus:border-indigo-500"
+                          className="w-16 px-2 py-1 bg-[#111318] border border-zinc-600/80 rounded text-sm text-right text-white font-mono tabular-nums focus:outline-none focus:border-orange-500"
                         />
-                        <span className="text-[10px] text-slate-500">/ 40</span>
+                        <span className="text-[10px] text-zinc-500">/ 40</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-800">
-                      <span className="text-xs font-semibold text-slate-300">Gov Total Score:</span>
+                    <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+                      <span className="text-xs font-semibold text-zinc-200">Gov Total Score:</span>
                       <span className="text-base font-bold text-white font-mono tabular-nums">
                         {wsdcBallot.govTotal.toFixed(1)}
                       </span>
@@ -203,8 +203,8 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                 </div>
 
                 {/* Opposition Side */}
-                <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-4">
+                <div className="bg-[#090a0d]/60 border border-zinc-800 rounded-lg p-4">
+                  <div className="flex items-center justify-between border-b border-zinc-800 pb-2 mb-4">
                     <span className="text-xs font-semibold uppercase tracking-wider text-rose-400">
                       Opposition (Opp)
                     </span>
@@ -216,8 +216,8 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                   <div className="space-y-3">
                     {wsdcBallot.oppSpeakerScores.map((sp, idx) => (
                       <div key={idx} className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-slate-400 font-medium w-16">{sp.role}</span>
-                        <span className="text-xs text-slate-300 truncate flex-1">{sp.speakerName}</span>
+                        <span className="text-xs text-zinc-400 font-medium w-16">{sp.role}</span>
+                        <span className="text-xs text-zinc-200 truncate flex-1">{sp.speakerName}</span>
                         <div className="flex items-center gap-1.5">
                           <input
                             type="number"
@@ -226,16 +226,16 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                             step="0.5"
                             value={sp.score}
                             onChange={(e) => handleWsdcScoreChange('Opp', idx, parseFloat(e.target.value) || 60)}
-                            className="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-sm text-right text-white font-mono tabular-nums focus:outline-none focus:border-indigo-500"
+                            className="w-16 px-2 py-1 bg-[#111318] border border-zinc-600/80 rounded text-sm text-right text-white font-mono tabular-nums focus:outline-none focus:border-orange-500"
                           />
-                          <span className="text-[10px] text-slate-500">/ 80</span>
+                          <span className="text-[10px] text-zinc-500">/ 80</span>
                         </div>
                       </div>
                     ))}
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                      <span className="text-xs text-slate-400 font-medium w-16">Reply</span>
-                      <span className="text-xs text-slate-400 italic flex-1">Opp Reply Speech</span>
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/80">
+                      <span className="text-xs text-zinc-400 font-medium w-16">Reply</span>
+                      <span className="text-xs text-zinc-400 italic flex-1">Opp Reply Speech</span>
                       <div className="flex items-center gap-1.5">
                         <input
                           type="number"
@@ -244,14 +244,14 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                           step="0.5"
                           value={wsdcBallot.oppReplyScore}
                           onChange={(e) => handleReplyScoreChange('Opp', parseFloat(e.target.value) || 30)}
-                          className="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-sm text-right text-white font-mono tabular-nums focus:outline-none focus:border-indigo-500"
+                          className="w-16 px-2 py-1 bg-[#111318] border border-zinc-600/80 rounded text-sm text-right text-white font-mono tabular-nums focus:outline-none focus:border-orange-500"
                         />
-                        <span className="text-[10px] text-slate-500">/ 40</span>
+                        <span className="text-[10px] text-zinc-500">/ 40</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-800">
-                      <span className="text-xs font-semibold text-slate-300">Opp Total Score:</span>
+                    <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+                      <span className="text-xs font-semibold text-zinc-200">Opp Total Score:</span>
                       <span className="text-base font-bold text-white font-mono tabular-nums">
                         {wsdcBallot.oppTotal.toFixed(1)}
                       </span>
@@ -261,9 +261,9 @@ export const BallotModal: React.FC<BallotModalProps> = ({
               </div>
 
               {/* Outcome summary bar */}
-              <div className="p-4 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-between">
+              <div className="p-4 bg-[#090a0d] border border-zinc-800 rounded-lg flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-indigo-400" />
+                  <CheckCircle className="w-5 h-5 text-orange-400" />
                   <span className="text-sm font-semibold text-white">
                     Awarded Victory to:{' '}
                     <span className={wsdcBallot.winner === 'Gov' ? 'text-emerald-400' : 'text-rose-400'}>
@@ -271,7 +271,7 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                     </span>
                   </span>
                 </div>
-                <span className="text-xs text-slate-400 font-mono">
+                <span className="text-xs text-zinc-400 font-mono">
                   Score Margin: {Math.abs(wsdcBallot.govTotal - wsdcBallot.oppTotal).toFixed(1)} pts
                 </span>
               </div>
@@ -279,7 +279,7 @@ export const BallotModal: React.FC<BallotModalProps> = ({
           ) : (
             // BP Ballot Form
             <div className="space-y-4">
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-400">
                 Rank each team 1st (3 pts), 2nd (2 pts), 3rd (1 pt), or 4th (0 pts). All 4 ranks must be unique.
               </p>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -287,14 +287,14 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                   const teamId = pairing.bpTeamIds?.[pos];
                   const tObj = tournament.teams.find(t => t.id === teamId);
                   return (
-                    <div key={pos} className="bg-slate-950 border border-slate-800 p-3 rounded-lg">
-                      <span className="text-xs font-bold uppercase text-indigo-400 block mb-1">
+                    <div key={pos} className="bg-[#090a0d] border border-zinc-800 p-3 rounded-lg">
+                      <span className="text-xs font-bold uppercase text-orange-400 block mb-1">
                         {pos.toUpperCase()}
                       </span>
                       <span className="text-xs font-medium text-white block truncate mb-2">
                         {tObj?.name || pos}
                       </span>
-                      <label className="text-[10px] text-slate-400 block mb-1">Assigned Rank:</label>
+                      <label className="text-[10px] text-zinc-400 block mb-1">Assigned Rank:</label>
                       <select
                         value={bpBallot.ranks[pos]}
                         onChange={(e) =>
@@ -306,7 +306,7 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                             },
                           })
                         }
-                        className="w-full bg-slate-900 border border-slate-700 text-white text-xs rounded px-2 py-1.5 font-mono"
+                        className="w-full bg-[#111318] border border-zinc-600/80 text-white text-xs rounded px-2 py-1.5 font-mono"
                       >
                         <option value={1}>1st Place (3 pts)</option>
                         <option value={2}>2nd Place (2 pts)</option>
@@ -322,7 +322,7 @@ export const BallotModal: React.FC<BallotModalProps> = ({
 
           {/* Adjudicator Reasoning notes */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-zinc-200 mb-1.5">
               Adjudicator Notes / Reason for Decision (RFD Summary)
             </label>
             <textarea
@@ -336,21 +336,21 @@ export const BallotModal: React.FC<BallotModalProps> = ({
                 }
               }}
               placeholder="Explain how the key clashes were weighed and why the comparative favored the winning side..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              className="w-full bg-[#090a0d] border border-zinc-800 rounded-lg p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+              className="px-4 py-2 text-xs font-medium text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg flex items-center gap-2 transition-colors shadow-sm"
+              className="px-4 py-2 text-xs font-semibold text-white bg-orange-600 hover:bg-orange-500 rounded-lg flex items-center gap-2 transition-colors shadow-sm"
             >
               <Save className="w-4 h-4" />
               Confirm & Save Ballot

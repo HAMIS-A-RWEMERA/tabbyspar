@@ -99,13 +99,13 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
       <div className="flex items-center justify-between">
         <button
           onClick={onBackToTab}
-          className="text-xs text-slate-400 hover:text-white flex items-center gap-1 font-mono transition-colors"
+          className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 font-mono transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Tournament Desk
         </button>
 
-        <span className="px-2.5 py-1 text-[10px] font-mono font-bold bg-indigo-950 border border-indigo-500/40 text-indigo-300 rounded flex items-center gap-1">
+        <span className="px-2.5 py-1 text-[10px] font-mono font-bold bg-orange-950 border border-orange-500/40 text-orange-300 rounded flex items-center gap-1">
           <Smartphone className="w-3 h-3" />
           Mobile Adjudicator Portal
         </span>
@@ -113,21 +113,21 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
 
       {!isPinVerified ? (
         /* PIN Entry Screen */
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5 shadow-xl text-center">
-          <div className="w-12 h-12 rounded-xl bg-indigo-600/20 border border-indigo-500/40 text-indigo-400 flex items-center justify-center mx-auto">
+        <div className="bg-[#111318] border border-zinc-800 rounded-2xl p-6 space-y-5 shadow-xl text-center">
+          <div className="w-12 h-12 rounded-xl bg-orange-600/20 border border-orange-500/40 text-orange-400 flex items-center justify-center mx-auto">
             <Lock className="w-6 h-6" />
           </div>
 
           <div>
             <h3 className="text-lg font-bold text-white">Adjudicator Room Check-in</h3>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-zinc-400 mt-1">
               Enter your room's 4-digit PIN provided on the pairings board or by the Tab Director.
             </p>
           </div>
 
           <form onSubmit={handleVerifyPin} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+              <label className="block text-[11px] font-mono uppercase text-zinc-400 mb-1">
                 4-Digit Room PIN
               </label>
               <input
@@ -137,7 +137,7 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
                 value={pin}
                 onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
                 placeholder="••••"
-                className="w-36 text-center tracking-widest text-2xl font-mono px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
+                className="w-36 text-center tracking-widest text-2xl font-mono px-3 py-2 bg-[#090a0d] border border-zinc-600/80 rounded-xl text-white focus:outline-none focus:border-orange-500"
               />
             </div>
 
@@ -150,7 +150,7 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
 
             <button
               type="submit"
-              className="w-full py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl transition-colors shadow-sm"
+              className="w-full py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-orange-600 hover:bg-orange-500 rounded-xl transition-colors shadow-sm"
             >
               Verify PIN & Open Official Ballot
             </button>
@@ -158,37 +158,37 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
         </div>
       ) : isSuccess ? (
         /* Success Screen */
-        <div className="bg-slate-900 border border-emerald-500/40 rounded-2xl p-8 space-y-4 shadow-xl text-center">
+        <div className="bg-[#111318] border border-emerald-500/40 rounded-2xl p-8 space-y-4 shadow-xl text-center">
           <div className="w-14 h-14 rounded-full bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-8 h-8" />
           </div>
 
           <h3 className="text-xl font-bold text-white">Ballot Submitted to Tab Room!</h3>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-zinc-200">
             Your official adjudication for <strong>{roomInfo.roomName}</strong> has been transmitted to PostgreSQL and verified by the Chief Adjudicator.
           </p>
 
-          <div className="p-3 bg-slate-950 rounded-xl text-xs font-mono space-y-1">
+          <div className="p-3 bg-[#090a0d] rounded-xl text-xs font-mono space-y-1">
             <div className="text-emerald-400 font-bold">
               Awarded Win: {winner === 'Gov' ? roomInfo.govTeamName : roomInfo.oppTeamName} ({winner})
             </div>
-            <div className="text-slate-400">
+            <div className="text-zinc-400">
               Score: {govTotal.toFixed(1)} - {oppTotal.toFixed(1)} (Margin: {Math.abs(govTotal - oppTotal).toFixed(1)})
             </div>
           </div>
 
           <button
             onClick={onBackToTab}
-            className="w-full py-2.5 text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors"
+            className="w-full py-2.5 text-xs font-bold text-white bg-zinc-800 hover:bg-slate-700 rounded-xl transition-colors"
           >
             Return to Tournament Overview
           </button>
         </div>
       ) : (
         /* Official Ballot Submission Form */
-        <form onSubmit={handleSubmitBallot} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5 shadow-xl">
-          <div className="border-b border-slate-800 pb-3">
-            <div className="flex items-center justify-between text-xs font-mono text-indigo-400 mb-1">
+        <form onSubmit={handleSubmitBallot} className="bg-[#111318] border border-zinc-800 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div className="border-b border-zinc-800 pb-3">
+            <div className="flex items-center justify-between text-xs font-mono text-orange-400 mb-1">
               <span>{roomInfo.roomName}</span>
               <span>Round {roomInfo.roundNumber}</span>
             </div>
@@ -196,15 +196,15 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
           </div>
 
           {/* Proposition */}
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
-            <div className="flex items-center justify-between text-xs border-b border-slate-800 pb-2">
+          <div className="bg-[#090a0d] p-4 rounded-xl border border-zinc-800 space-y-3">
+            <div className="flex items-center justify-between text-xs border-b border-zinc-800 pb-2">
               <span className="font-bold text-emerald-400">Proposition (Gov)</span>
               <span className="font-semibold text-white truncate max-w-[150px]">{roomInfo.govTeamName}</span>
             </div>
 
             {[0, 1, 2].map(idx => (
               <div key={idx} className="flex items-center justify-between text-xs">
-                <span className="text-slate-400 font-mono">Prop Speaker {idx + 1}</span>
+                <span className="text-zinc-400 font-mono">Prop Speaker {idx + 1}</span>
                 <div className="flex items-center gap-1.5">
                   <input
                     type="number"
@@ -217,15 +217,15 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
                       updated[idx] = parseFloat(e.target.value) || 60;
                       setGovScores(updated);
                     }}
-                    className="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-right text-xs text-white font-mono"
+                    className="w-16 px-2 py-1 bg-[#111318] border border-zinc-600/80 rounded text-right text-xs text-white font-mono"
                   />
-                  <span className="text-[10px] text-slate-500">/80</span>
+                  <span className="text-[10px] text-zinc-500">/80</span>
                 </div>
               </div>
             ))}
 
-            <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-800/80">
-              <span className="text-slate-400 font-mono">Gov Reply Speech</span>
+            <div className="flex items-center justify-between text-xs pt-1 border-t border-zinc-800/80">
+              <span className="text-zinc-400 font-mono">Gov Reply Speech</span>
               <div className="flex items-center gap-1.5">
                 <input
                   type="number"
@@ -234,28 +234,28 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
                   step="0.5"
                   value={govReply}
                   onChange={e => setGovReply(parseFloat(e.target.value) || 30)}
-                  className="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-right text-xs text-white font-mono"
+                  className="w-16 px-2 py-1 bg-[#111318] border border-zinc-600/80 rounded text-right text-xs text-white font-mono"
                 />
-                <span className="text-[10px] text-slate-500">/40</span>
+                <span className="text-[10px] text-zinc-500">/40</span>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-slate-800 font-mono text-xs">
-              <span className="text-slate-400 font-semibold">Total Gov:</span>
+            <div className="flex items-center justify-between pt-2 border-t border-zinc-800 font-mono text-xs">
+              <span className="text-zinc-400 font-semibold">Total Gov:</span>
               <span className="font-bold text-white tabular-nums">{govTotal.toFixed(1)}</span>
             </div>
           </div>
 
           {/* Opposition */}
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
-            <div className="flex items-center justify-between text-xs border-b border-slate-800 pb-2">
+          <div className="bg-[#090a0d] p-4 rounded-xl border border-zinc-800 space-y-3">
+            <div className="flex items-center justify-between text-xs border-b border-zinc-800 pb-2">
               <span className="font-bold text-rose-400">Opposition (Opp)</span>
               <span className="font-semibold text-white truncate max-w-[150px]">{roomInfo.oppTeamName}</span>
             </div>
 
             {[0, 1, 2].map(idx => (
               <div key={idx} className="flex items-center justify-between text-xs">
-                <span className="text-slate-400 font-mono">Opp Speaker {idx + 1}</span>
+                <span className="text-zinc-400 font-mono">Opp Speaker {idx + 1}</span>
                 <div className="flex items-center gap-1.5">
                   <input
                     type="number"
@@ -268,15 +268,15 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
                       updated[idx] = parseFloat(e.target.value) || 60;
                       setOppScores(updated);
                     }}
-                    className="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-right text-xs text-white font-mono"
+                    className="w-16 px-2 py-1 bg-[#111318] border border-zinc-600/80 rounded text-right text-xs text-white font-mono"
                   />
-                  <span className="text-[10px] text-slate-500">/80</span>
+                  <span className="text-[10px] text-zinc-500">/80</span>
                 </div>
               </div>
             ))}
 
-            <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-800/80">
-              <span className="text-slate-400 font-mono">Opp Reply Speech</span>
+            <div className="flex items-center justify-between text-xs pt-1 border-t border-zinc-800/80">
+              <span className="text-zinc-400 font-mono">Opp Reply Speech</span>
               <div className="flex items-center gap-1.5">
                 <input
                   type="number"
@@ -285,28 +285,28 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
                   step="0.5"
                   value={oppReply}
                   onChange={e => setOppReply(parseFloat(e.target.value) || 30)}
-                  className="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-right text-xs text-white font-mono"
+                  className="w-16 px-2 py-1 bg-[#111318] border border-zinc-600/80 rounded text-right text-xs text-white font-mono"
                 />
-                <span className="text-[10px] text-slate-500">/40</span>
+                <span className="text-[10px] text-zinc-500">/40</span>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-slate-800 font-mono text-xs">
-              <span className="text-slate-400 font-semibold">Total Opp:</span>
+            <div className="flex items-center justify-between pt-2 border-t border-zinc-800 font-mono text-xs">
+              <span className="text-zinc-400 font-semibold">Total Opp:</span>
               <span className="font-bold text-white tabular-nums">{oppTotal.toFixed(1)}</span>
             </div>
           </div>
 
           {/* Decision Preview */}
-          <div className="p-3 bg-slate-950 rounded-xl text-center text-xs font-mono">
-            <span className="text-slate-400 block mb-0.5">Calculated Decision:</span>
+          <div className="p-3 bg-[#090a0d] rounded-xl text-center text-xs font-mono">
+            <span className="text-zinc-400 block mb-0.5">Calculated Decision:</span>
             <span className={`text-sm font-bold ${winner === 'Gov' ? 'text-emerald-400' : 'text-rose-400'}`}>
               Victory to {winner === 'Gov' ? roomInfo.govTeamName : roomInfo.oppTeamName} ({winner})
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-zinc-200 mb-1">
               Adjudicator Notes & RFD
             </label>
             <textarea
@@ -314,7 +314,7 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
               value={rfdNotes}
               onChange={e => setRfdNotes(e.target.value)}
               placeholder="Reason for Decision explanation..."
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none"
+              className="w-full bg-[#090a0d] border border-zinc-600/80 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none"
             />
           </div>
 
@@ -325,7 +325,7 @@ export const LiveBallotMobileView: React.FC<LiveBallotMobileViewProps> = ({ onBa
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3 text-xs font-bold uppercase tracking-wider text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
+            className="w-full py-3 text-xs font-bold uppercase tracking-wider text-white bg-orange-600 hover:bg-orange-500 disabled:opacity-50 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
           >
             <Send className="w-4 h-4" />
             {isSubmitting ? 'Transmitting to Cloud...' : 'Submit Official Ballot'}

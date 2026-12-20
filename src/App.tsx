@@ -10,6 +10,7 @@ import { SparZone } from './components/spar/SparZone';
 import { HostingGuide } from './components/guide/HostingGuide';
 import { PrepTimerModal } from './components/tournament/PrepTimerModal';
 import { LiveBallotMobileView } from './components/tournament/LiveBallotMobileView';
+import { ShinyDiamondIcon } from './components/brand/DiamondMark';
 
 const LOCAL_STORAGE_KEY = 'tabbyspar_tournament_data_v1';
 
@@ -60,7 +61,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#090a0d] text-zinc-100 flex flex-col font-sans">
       {/* Top Bar Navigation */}
       <Navbar
         currentView={currentView}
@@ -124,18 +125,25 @@ export default function App() {
       )}
 
       {/* Quiet Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950/80 py-6 mt-12 text-center text-xs text-slate-500 font-mono">
+      <footer className="border-t border-zinc-800/80 bg-[#0d0f14] py-6 mt-12 text-center text-xs text-zinc-400 font-mono">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span>TabbySpar · 100% Free Open Debate Tabulator & Spar Zone</span>
+          <span className="flex items-center gap-2">
+            <ShinyDiamondIcon size={16} withGlint={false} />
+            <span>
+              <span className="text-silver-chrome font-semibold">Tabby</span>
+              <span className="text-orange-400 font-semibold">Spar</span>
+              <span className="text-zinc-500"> · Free Debate Tabulator &amp; Spar Zone</span>
+            </span>
+          </span>
           <div className="flex items-center gap-4">
             <button
               onClick={() => setCurrentView('guide')}
-              className="text-slate-400 hover:text-indigo-400 underline transition-colors"
+              className="text-zinc-300 hover:text-orange-400 underline transition-colors"
             >
-              Free Azure & Vercel Deployment Guide
+              Free Azure &amp; Vercel Deployment Guide
             </button>
-            <span>·</span>
-            <span>WSDC & BP Adjudication Engine</span>
+            <span className="text-zinc-600">·</span>
+            <span className="text-zinc-400">WSDC &amp; BP Adjudication Engine</span>
           </div>
         </div>
       </footer>
